@@ -1,0 +1,1620 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+<!-- sm-clear on reload or from index -->
+<script>(function(){try{function t(){try{var n=performance.getEntriesByType('navigation')[0];if(n)return n.type}catch(e){}try{var p=performance.navigation&&performance.navigation.type;if(p===1)return'reload'}catch(e){}return'navigate'}function f(){try{var r=document.referrer||'';var p=new URL(r,location.href).pathname||'';return/(^|\/ )index(\.html)?$/i.test(p)}catch(e){return false}}if(t()==='reload'||f()){try{sessionStorage.removeItem('selectedMachine');localStorage.removeItem('selectedMachine')}catch(e){}}}catch(_){} })();</script>
+
+    <base target="_top">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Отчёты Vendroom.ru</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="mobile-extras.css">
+    <link rel="stylesheet" href="mobile-ux-overrides.css">
+    <link rel="stylesheet" href="bottom-dock.css">
+    <link rel="stylesheet" href="fab.css">
+    <link rel="stylesheet" href="custom-styles.css">
+    <link rel="stylesheet" href="dashboard-premium.css">
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+  <style>
+    /* Make pagination compact on mobile, matching inventory_log.html */
+    @media (max-width: 900px) {
+        #sales-list-db-pagination .pagination { gap: 2px; }
+        #sales-list-db-pagination .page-link {padding: .15rem 1.5rem;font-size: 30px;min-width: 28px;text-align: center;}
+        /* Scale the page size selector as well */
+        #sales-list-db-pagination .form-select {
+            font-size: 10px !important;
+            height: auto;
+            padding: .15rem .4rem;
+        }
+    }
+  </style>
+  <style>
+    /* Dashboard DB tab: ensure Select2 dropdown is also compact */
+    .select2-dropdown.vendista-select2--xxs {
+        font-size: 10px !important;
+        z-index: 9999; /* High z-index to appear above other elements */
+    }
+    .select2-dropdown.vendista-select2--xxs .select2-results__option {
+        font-size: 25px !important;
+        line-height: 1.2 !important;
+        white-space: normal !important;
+        word-break: break-word !important;
+        overflow-wrap: anywhere !important;
+    }
+    /* Force sticky table headers on the DB sales tab to be behind the Select2 dropdown */
+    body[data-page="dashboard"] #nav-sales-list-db .table thead th {
+        z-index: 1;
+    }
+  </style>
+  <style>
+    /* Compact nav-tabs paddings on dashboard (side + top/bottom) */
+    body[data-page="dashboard"] .nav-tabs .nav-link{
+      padding: .25rem .5rem !important;
+    }
+    /* KPI/overview cards в стиле index */
+    .kpi-grid {display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:1rem;}
+    .kpi-card {background:#fff; border-radius:12px; border:1px solid #e5e7eb; box-shadow:0 6px 14px rgba(15,23,42,0.05); padding:1rem;}
+    /* Keep "Показать все/Свернуть" compact despite global button scaling */
+    #nav-overview .overview-toggle-btn{
+      display:inline-flex;
+      align-items:center;
+      gap:.3rem;
+      font-size:.78rem !important;
+      line-height:1.2 !important;
+      padding:.22rem .55rem !important;
+      margin:0 !important;
+      min-height:auto !important;
+      border-radius:.45rem !important;
+      box-shadow:none !important;
+      font-weight:500 !important;
+    }
+    #nav-overview .overview-toggle-btn .bi{
+      font-size:.72rem !important;
+      line-height:1;
+      margin-right:0 !important;
+    }
+    /* Select2: ширина дропдауна = ширине поля */
+    .select2-container--default .select2-dropdown { width:100% !important; min-width:100% !important; }
+    /* Форма фильтров: кнопка внутри блока, не вылезает */
+    .controls .row {flex-wrap: wrap;}
+    #applyOverview {max-width: 100%; white-space: nowrap;}
+    .period-preset-btn{
+      width:100%;
+      display:inline-flex;
+      align-items:center;
+      justify-content:space-between;
+      font-size:16px !important;
+      line-height:1.2 !important;
+      padding:.5rem .75rem !important;
+      min-height:38px !important;
+      margin:0 !important;
+    }
+    #periodPresetMenu .dropdown-item{
+      font-size:16px;
+      line-height:1.25;
+    }
+  </style>
+  <style>
+    /* ЭКСТРЕМАЛЬНОЕ Увеличение шрифтов ТОЛЬКО для вкладки ОБЗОР на мобильных */
+    @media (max-width: 900px) {
+        #nav-overview .kpi-value { font-size: 40px !important; } 
+        #nav-overview .kpi-trend { font-size: 24px !important; } 
+        #nav-overview .kpi-label { font-size: 20px !important; }
+
+        /* Фильтры (Встроенные и в Offcanvas) */
+        #nav-overview .controls label,
+        #filtersOffcanvas .form-label { font-size: 20px !important; margin-bottom: 8px !important; }
+        
+        #nav-overview .controls .form-control, 
+        #nav-overview .controls .form-select,
+        #filtersOffcanvas .form-control,
+        #filtersOffcanvas .form-select { font-size: 22px !important; min-height: 50px !important; padding: 10px 14px !important; }
+        
+        /* Select2 Контейнер (инпут) */
+        #nav-overview .controls .select2-container .select2-selection--single,
+        #filtersOffcanvas .select2-container .select2-selection--single { 
+            font-size: 22px !important; 
+            height: 50px !important; 
+            min-height: 50px !important; 
+            padding: 8px 12px !important; 
+        }
+        #nav-overview .controls .select2-container .select2-selection--single .select2-selection__rendered,
+        #filtersOffcanvas .select2-container .select2-selection--single .select2-selection__rendered { 
+            line-height: 32px !important; 
+            padding-left: 0 !important;
+        }
+        #nav-overview .controls .select2-container .select2-selection--single .select2-selection__arrow,
+        #filtersOffcanvas .select2-container .select2-selection--single .select2-selection__arrow { 
+            height: 48px !important; 
+        }
+
+        /* Select2 Выпадающий список (Глобально для страницы Dashboard на мобильном) */
+        body[data-page="dashboard"] .select2-dropdown { 
+            font-size: 22px !important; 
+            z-index: 10000 !important; /* Исправление: список поверх всего (Offcanvas имеет z-index ~1045) */
+        }
+        body[data-page="dashboard"] .select2-container {
+            z-index: 10001 !important; /* Контейнер тоже выше */
+        }
+        body[data-page="dashboard"] .select2-results__option { 
+            font-size: 50% !important;
+            line-height: 1.5 !important;
+            padding: 4px 4px !important;
+            white-space: normal !important;
+            word-break: break-word !important; 
+        }
+        /* Поле поиска внутри Select2 */
+        body[data-page="dashboard"] .select2-search__field {
+            height: 40px !important;
+            font-size: 20px !important;
+        }
+        
+        /* Таблицы внутри карточек на вкладке Обзор */
+        #nav-overview .card table thead th { font-size: 20px !important; padding: 14px !important; }
+        #nav-overview .card table tbody td { font-size: 22px !important; padding: 12px !important; }
+        #nav-overview .card .list-group-item { font-size: 22px !important; padding: 14px 20px !important; }
+        #nav-overview .overview-toggle-btn{
+            font-size: .72rem !important;
+            padding: .2rem .5rem !important;
+            line-height: 1.15 !important;
+        }
+        #nav-overview .overview-toggle-btn .bi { font-size: .68rem !important; }
+    }
+  </style>
+</head>
+<body data-no-table-autoshrink="1" data-page="dashboard">
+
+    <header class="app-header"><div class="header-wrap">
+        <h1 class="app-title">
+            <img src="assets_unified/brand-favicon1.jpg" alt="Logo" style="height: 40px; border-radius: 6px;">
+            Отчёты Vendroom.ru
+        </h1>
+        <div></div>
+    <div class="header-actions"><a href="index.html" class="btn btn-outline-secondary btn-sm">Домой</a><a href="login.html" id="btnLogout" class="btn btn-outline-danger btn-sm" data-redirect="login.html">Выход</a></div></div></header>
+
+    <main class="main-container">
+        <nav>
+            <div class="nav nav-tabs" id="nav-tab" role="tablist">
+                <span id="syncStatus" class="nav-link disabled"></span>
+                <a class="nav-link" href="#" id="nav-refresh-link"><i class="bi bi-arrow-clockwise me-1"></i>Обновить</a>
+                <button class="nav-link active" id="nav-overview-tab" data-bs-toggle="tab" data-bs-target="#nav-overview" type="button" role="tab">Обзор</button>
+                <button class="nav-link" id="nav-sales-tab" data-bs-toggle="tab" data-bs-target="#nav-sales" type="button" role="tab">Продажи (Сводка)</button>
+                <button class="nav-link" id="nav-sales-list-db-tab" data-bs-toggle="tab" data-bs-target="#nav-sales-list-db" type="button" role="tab">Продажи (база)</button>
+                <button class="nav-link" id="nav-refunds-tab" data-bs-toggle="tab" data-bs-target="#nav-refunds" type="button" role="tab">Банк (возвраты)</button>
+                <button class="nav-link" id="nav-machines-tab" data-bs-toggle="tab" data-bs-target="#nav-machines" type="button" role="tab">Автоматы</button>
+                <a class="nav-link" href="inventory_log.html" id="nav-inventory-log-link">Журнал движений</a>
+                <a class="nav-link" href="route_journal.html" id="nav-route-journal-link">Журнал маршрутов</a>
+                <a class="nav-link" href="creation.html" id="nav-creation-link">Создание(редактирование)</a>
+                <a class="nav-link" href="timesheet.html" id="nav-management-link">Управление автоматами</a>
+                <a class="nav-link" href="settings.html" id="nav-settings-link">Настройки</a>
+            </div>
+        </nav>
+        <div class="controls">
+            <div class="row g-3 align-items-end">
+                <div class="col-12 col-md-6 col-lg-3">
+                    <label for="machineId" class="form-label">Терминалы</label>
+                    <select class="form-select" id="machineId" data-placeholder="Все терминалы"></select>
+                </div>
+                
+                <div class="col-12 col-md-6 col-lg-3">
+                    <label for="filterText" class="form-label">Фильтр по названию</label>
+                    <div class="position-relative">
+                        <input type="text" class="form-control" id="filterText" placeholder="Текст для фильтрации">
+                        <button
+                            type="button"
+                            class="btn d-none position-absolute top-50 end-0 translate-middle-y me-2 p-0 border-0 bg-transparent text-muted"
+                            id="filterTextClearBtn"
+                            aria-label="Очистить фильтр"
+                            title="Очистить фильтр"
+                            style="width:16px;height:16px;line-height:1;box-shadow:none;outline:none;border-radius:0;"
+                        >
+                            <i class="bi bi-x-lg" style="font-size:12px;line-height:1;display:block;"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="col-12 col-md-6 col-lg-2">
+                    <label for="dateFrom" class="form-label">Период с:</label>
+                    <input type="date" class="form-control" id="dateFrom">
+                </div>
+                <div class="col-12 col-md-6 col-lg-2">
+                    <label for="dateTo" class="form-label">Период до:</label>
+                    <input type="date" class="form-control" id="dateTo">
+                </div>
+                <div class="col-12 col-md-6 col-lg-2">
+                    <label for="periodPresetBtn" class="form-label">Период</label>
+                    <div class="dropdown w-100">
+                        <button class="btn btn-outline-secondary dropdown-toggle period-preset-btn" type="button" id="periodPresetBtn" data-bs-toggle="dropdown" aria-expanded="false">
+                            <span id="periodPresetBtnLabel">Период</span>
+                        </button>
+                        <ul class="dropdown-menu w-100" id="periodPresetMenu" aria-labelledby="periodPresetBtn">
+                            <li><button class="dropdown-item" type="button" data-period="today">Сегодня</button></li>
+                            <li><button class="dropdown-item" type="button" data-period="yesterday">Вчера</button></li>
+                            <li><button class="dropdown-item" type="button" data-period="week">Неделя</button></li>
+                            <li><button class="dropdown-item" type="button" data-period="month">Месяц</button></li>
+                            <li><button class="dropdown-item" type="button" data-period="quarter">Квартал</button></li>
+                            <li><button class="dropdown-item" type="button" data-period="halfyear">Пол года</button></li>
+                            <li><button class="dropdown-item" type="button" data-period="year">Год</button></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+
+        <div class="tab-content" id="nav-tabContent">
+            <div class="tab-pane fade show active" id="nav-overview" role="tabpanel">
+                <div class="kpi-grid my-3">
+                    <div class="kpi-card">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <span class="kpi-label">Выручка (период)</span>
+                            <button class="btn btn-link p-0 text-muted" style="font-size:1.1rem;" id="refreshOverview"><i class="bi bi-arrow-clockwise"></i></button>
+                        </div>
+                        <h3 class="kpi-value" id="kpiRevenue">...</h3>
+                        <div class="kpi-trend text-muted" id="kpiRevenueSub">Загрузка...</div>
+                    </div>
+                    <div class="kpi-card">
+                        <span class="kpi-label">Продаж (шт)</span>
+                        <h3 class="kpi-value" id="kpiCount">...</h3>
+                        <div class="kpi-trend text-muted" id="kpiCountSub">Загрузка...</div>
+                    </div>
+                    <div class="kpi-card">
+                        <span class="kpi-label">Средний чек</span>
+                        <h3 class="kpi-value" id="kpiAvgCheck">...</h3>
+                        <div class="kpi-trend text-muted"><i class="bi bi-calculator"></i> По текущей выборке</div>
+                    </div>
+                    <div class="kpi-card">
+                        <span class="kpi-label">Статус сети</span>
+                        <h3 class="kpi-value" id="kpiMachines">...</h3>
+                        <div class="kpi-trend text-muted" id="kpiMachinesSub">Загрузка...</div>
+                    </div>
+                </div>
+
+                <div class="overview-meta-bar mb-4" id="overviewMetaBar">
+                    <span class="overview-chip" id="overviewPeriodChip">Период: —</span>
+                    <span class="overview-chip" id="overviewMachineChip">Автомат: Все</span>
+                    <span class="overview-chip" id="overviewFilterChip">Фильтр: без текста</span>
+                    <span class="overview-chip overview-chip--muted" id="overviewUpdatedChip">Обновлено: —</span>
+                </div>
+
+                <div class="row g-4 mb-4">
+                    <div class="col-lg-12">
+                        <div class="card h-100">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <h6 class="m-0">Динамика выручки</h6>
+                                <div class="d-flex align-items-center gap-2 flex-wrap justify-content-end">
+                                    <select id="revDisplayMode" class="form-select form-select-sm" style="width:auto; min-width:150px;">
+                                        <option value="bar" selected>Столбцы</option>
+                                        <option value="area">Волна</option>
+                                        <option value="combo">Комбо</option>
+                                        <option value="line">Линия</option>
+                                        <option value="step">Ступени</option>
+                                    </select>
+                                    <select id="revGranularity" class="form-select form-select-sm" style="width:auto; min-width:110px;">
+                                        <option value="day" selected>День</option>
+                                        <option value="month">Месяц</option>
+                                        <option value="year">Год</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="card-body"><div id="revenueChart" style="min-height:300px;"></div></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-4 mb-4">
+                    <div class="col-lg-6">
+                        <div class="card h-100">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <h6 class="m-0">Топ-автоматы</h6>
+                                <button type="button" class="btn btn-sm btn-outline-secondary overview-toggle-btn" id="toggleTopMachines" aria-expanded="false">
+                                    <i class="bi bi-plus-lg"></i>
+                                    <span>Показать все</span>
+                                </button>
+                            </div>
+                            <div class="card-body"><div id="topMachinesChartAlt" style="min-height:320px;"></div></div>
+                        </div>
+                    </div>
+                    <div class="col-lg-6">
+                        <div class="card h-100">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <h6 class="m-0">Топ-товары</h6>
+                                <button type="button" class="btn btn-sm btn-outline-secondary overview-toggle-btn" id="toggleTopProducts" aria-expanded="false">
+                                    <i class="bi bi-plus-lg"></i>
+                                    <span>Показать все</span>
+                                </button>
+                            </div>
+                            <div class="card-body"><div id="topProductsChart" style="min-height:240px;"></div></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-4 mb-4">
+                    <div class="col-lg-6">
+                        <div class="card h-100">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <h6 class="m-0">Продажи по часам</h6>
+                                <select id="hourMode" class="form-select form-select-sm" style="width:auto;">
+                                    <option value="hour" selected>По часам</option>
+                                    <option value="weekday">По дням недели</option>
+                                </select>
+                            </div>
+                            <div class="card-body"><div id="hourlyChart" style="min-height:250px;"></div></div>
+                        </div>
+                    </div>
+                    <div class="col-lg-6">
+                        <div class="card h-100">
+                            <div class="card-header"><h6 class="m-0">Способы оплаты</h6></div>
+                            <div class="card-body d-flex align-items-center justify-content-center"><div id="paymentPieChart" style="width:100%;min-height:250px;"></div></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-pane fade" id="nav-sales" role="tabpanel"><div id="sales-result-container"></div></div>
+
+            <div class="tab-pane fade" id="nav-sales-list-db" role="tabpanel">
+                <div id="db-sync-status" class="mb-2"></div>
+                <div class="controls bg-light p-3 rounded my-3" data-mobile-filter="exclude">
+                    <div class="row g-3 align-items-center">
+                        <div class="col-md-8">
+                            <label for="db-sellTypeFilter" class="form-label">Тип продажи</label>
+                            <select id="db-sellTypeFilter" class="form-select">
+                                <option value="all">Все данные</option>
+                                <option value="1">Продажа за нал</option>
+                                <option value="2">Продажа за безнал</option>
+                                <option value="3">Продажа за внешний кредит</option>
+                                <option value="4">Продажа за бонусы</option>
+                                <option value="errors_time">Ошибки (время)</option>
+                                <option value="errors_sensor">Ошибки (датчик)</option>
+                                <option value="90">Лимит времени</option>
+                                <option value="91">Внесено больше</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4 d-flex align-items-end">
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" role="switch" id="db-groupingFilter">
+                                <label class="form-check-label" for="db-groupingFilter">Группировка</label>
+                            </div>
+                            <div class="form-check form-switch ms-3">
+                                <input class="form-check-input" type="checkbox" role="switch" id="db-groupByDateFilter">
+                                <label class="form-check-label" for="db-groupByDateFilter">по-дате</label>
+                            </div>
+                            <div class="form-check form-switch ms-3">
+                                <input class="form-check-input" type="checkbox" role="switch" id="db-force-sync-check">
+                                <label class="form-check-label" for="db-force-sync-check">Сверка БД</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-check form-switch my-3">
+                    <input class="form-check-input" type="checkbox" role="switch" id="db-showSalesListAnalyticsCheck" data-bs-target="#sales-list-db-analytics-container">
+                    <label class="form-check-label" for="db-showSalesListAnalyticsCheck">Показать/скрыть статистику</label>
+                </div>
+                <div id="sales-list-db-analytics-container" style="display: none;"></div>
+                <div id="sales-list-db-result-container"></div>
+                <div id="sales-list-db-pagination" class="d-flex justify-content-center mt-3"></div>
+            </div>
+            
+            <div class="tab-pane fade" id="nav-sales-list" role="tabpanel">
+                <div class="controls bg-light p-3 rounded my-3" data-mobile-filter="exclude">
+                    <div class="row g-3 align-items-center">
+                        <div class="col-md-8">
+                            <label for="sellTypeFilter" class="form-label">Тип продажи</label>
+                            <select id="sellTypeFilter" class="form-select">
+                                <option value="all">Все данные</option>
+                                <option value="1">Продажа за нал</option>
+                                <option value="2">Продажа за безнал</option>
+                                <option value="3">Продажа за внешний кредит</option>
+                                <option value="4">Продажа за бонусы</option>
+                                <option value="errors_time">Ошибки (время)</option>
+                                <option value="errors_sensor">Ошибки (датчик)</option>
+                                <option value="90">Лимит времени</option>
+                                <option value="91">Внесено больше</option>
+                                
+                            </select>
+                        </div>
+                        <div class="col-md-4 d-flex align-items-end">
+
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" role="switch" id="groupingFilter">
+                                <label class="form-check-label" for="groupingFilter">Группировка</label>
+                            </div>
+                            <div class="form-check form-switch ms-3">
+                                <input class="form-check-input" type="checkbox" role="switch" id="dbSyncCheck">
+                                <label class="form-check-label" for="dbSyncCheck">Сверка БД</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-check form-switch my-3">
+                  <input class="form-check-input" type="checkbox" role="switch" id="showSalesListAnalyticsCheck" data-bs-target="#sales-list-analytics-container">
+                  <label class="form-check-label" for="showSalesListAnalyticsCheck">Показать/скрыть статистику</label>
+                </div>
+                <div id="sales-list-analytics-container" style="display: none;"></div>
+                <div id="sales-list-result-container"></div>
+            </div>
+
+            <div class="tab-pane fade" id="nav-events" role="tabpanel">
+                <div class="form-check form-switch my-3">
+                  <input class="form-check-input" type="checkbox" role="switch" id="showEventsAnalyticsCheck" data-bs-target="#events-analytics-container">
+                  <label class="form-check-label" for="showEventsAnalyticsCheck">Показать/скрыть статистику</label>
+                </div>
+                <div id="events-analytics-container" style="display: none;"></div>
+                <div id="events-result-container"></div>
+            </div>
+
+            <div class="tab-pane fade" id="nav-refunds" role="tabpanel">
+                <div class="form-check form-switch my-3">
+                  <input class="form-check-input" type="checkbox" role="switch" id="isRefundsOnlyFilter" checked>
+                  <label class="form-check-label" for="isRefundsOnlyFilter">Только возвраты</label>
+                </div>
+                <div id="refunds-result-container"></div>
+            </div>
+
+            <div class="tab-pane fade" id="nav-machines" role="tabpanel">
+                <div class="controls d-flex flex-wrap align-items-center justify-content-between my-3" data-mobile-filter="exclude">
+                    <div>
+                        <strong class="me-3">Фильтры:</strong>
+                        <div class="form-check form-switch d-inline-block me-3"><input class="form-check-input filter-checkbox" type="checkbox" id="showFailed" checked><label class="form-check-label" for="showFailed">⛔ Неработающие</label></div>
+                        <div class="form-check form-switch d-inline-block me-3"><input class="form-check-input filter-checkbox" type="checkbox" id="showWarning" checked><label class="form-check-label" for="showWarning">⚠️ С проблемами</label></div>
+                        <div class="form-check form-switch d-inline-block me-3"><input class="form-check-input filter-checkbox" type="checkbox" id="showWorking" checked><label class="form-check-label" for="showWorking">✅ В работе</label></div>
+                    </div>
+                    <div class="ms-auto mt-2 mt-md-0"><span id="lastUpdated" class="text-muted me-3"></span><button id="refreshMachinesBtn" class="btn btn-sm btn-primary">Обновить</button></div>
+                </div>
+                <div id="loader-machines" class="loader"></div>
+                <div id="error-container-machines" class="alert alert-danger" style="display: none;"></div>
+                <div id="report-container-machines" style="display: none;">
+<h5 class="mb-2">Найдено автоматов: <span id="total-count">0</span></h5>
+                <div id="machines-result-container"></div>
+</div>
+                </div>
+            </div>
+            <div class="tab-pane fade" id="nav-management" role="tabpanel">
+                <div id="management-container"></div>
+            </div>
+        </div> <!-- /tab-content -->
+    </main>
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <script src="machine-visibility.js?v=20260311-4"></script>
+    <script src="script.js?v=20260311-4"></script>
+<script src="ui-config-loader.js"></script>
+    <script src="mobile-filters.js"></script>
+    <script src="table-tools.js"></script>
+
+    
+    
+
+    <script src="app-actions.js"></script>
+    <script>
+      document.addEventListener('DOMContentLoaded', function(){
+        try {
+          var t = document.querySelector('#filtersOffcanvas .offcanvas-title');
+          if (t) t.textContent = 'Фильтры';
+        } catch(e) {}
+      });
+    </script>
+
+<!-- Обзор и боковая навигация -->
+<script>
+(function(){
+  const fmt = (n)=> (n||0).toLocaleString('ru-RU');
+  const fmtCur = (n)=> fmt(n) + ' ₽';
+  let chartRevenue=null, chartPie=null, chartHourly=null, chartCum=null, chartTopM=null, chartTopP=null;
+  let overviewExpandMachines=false, overviewExpandProducts=false;
+  const quickPeriodLabels = {
+    today: 'Сегодня',
+    yesterday: 'Вчера',
+    week: 'Неделя',
+    month: 'Месяц',
+    quarter: 'Квартал',
+    halfyear: 'Пол года',
+    year: 'Год'
+  };
+
+  function toIsoLocalDate(date){
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, '0');
+    const d = String(date.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+
+  function parseIsoLocalDate(iso){
+    if (!iso || typeof iso !== 'string') return null;
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso.trim());
+    if (!m) return null;
+    const dt = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+    dt.setHours(0, 0, 0, 0);
+    return dt;
+  }
+
+  function addDays(baseDate, days){
+    const dt = new Date(baseDate.getTime());
+    dt.setDate(dt.getDate() + days);
+    return dt;
+  }
+
+  function getTodayIso(){
+    const d = new Date();
+    d.setHours(0, 0, 0, 0);
+    return toIsoLocalDate(d);
+  }
+
+  function buildDailyIsoRange(fromIso, toIso){
+    const start = parseIsoLocalDate(fromIso);
+    const end = parseIsoLocalDate(toIso);
+    if (!start || !end || start > end) return [];
+    const out = [];
+    let cur = new Date(start.getTime());
+    while (cur <= end) {
+      out.push(toIsoLocalDate(cur));
+      cur = addDays(cur, 1);
+    }
+    return out;
+  }
+
+  function diffDaysInclusive(fromDate, toDate){
+    const dayMs = 24 * 60 * 60 * 1000;
+    return Math.floor((toDate.getTime() - fromDate.getTime()) / dayMs) + 1;
+  }
+
+  function resolveRevenueDailyWindow(dateFrom, dateTo, minDays){
+    const min = Math.max(1, Number(minDays) || 1);
+    const from = parseIsoLocalDate(dateFrom);
+    const toInput = parseIsoLocalDate(dateTo);
+    const today = parseIsoLocalDate(getTodayIso());
+
+    let selectedFrom = null;
+    let selectedTo = null;
+
+    if (from && toInput) {
+      selectedFrom = from;
+      selectedTo = toInput;
+    } else if (from && !toInput) {
+      selectedFrom = from;
+      selectedTo = today;
+    } else if (!from && toInput) {
+      selectedFrom = toInput;
+      selectedTo = toInput;
+    } else {
+      return { override: false, from: null, to: null, fillRange: false };
+    }
+
+    if (!selectedFrom || !selectedTo || selectedFrom > selectedTo) {
+      return { override: false, from: null, to: null, fillRange: false };
+    }
+
+    const selectedDays = diffDaysInclusive(selectedFrom, selectedTo);
+    if (selectedDays >= min) {
+      return { override: false, from: null, to: null, fillRange: false };
+    }
+
+    const adjustedTo = new Date(selectedTo.getTime());
+    const adjustedFrom = addDays(adjustedTo, -(min - 1));
+    return {
+      override: true,
+      from: toIsoLocalDate(adjustedFrom),
+      to: toIsoLocalDate(adjustedTo),
+      fillRange: true
+    };
+  }
+
+  function setQuickPeriodButtonLabel(text){
+    const lbl = document.getElementById('periodPresetBtnLabel');
+    if (lbl) lbl.textContent = text || 'Период';
+  }
+
+  function applyQuickPeriodPreset(presetKey){
+    const key = String(presetKey || '').trim();
+    const now = new Date();
+    now.setHours(0, 0, 0, 0);
+
+    let from = new Date(now.getTime());
+    let to = new Date(now.getTime());
+    switch (key) {
+      case 'today':
+        break;
+      case 'yesterday':
+        from = addDays(now, -1);
+        to = addDays(now, -1);
+        break;
+      case 'week':
+        from = addDays(now, -6);
+        break;
+      case 'month':
+        from = addDays(now, -29);
+        break;
+      case 'quarter':
+        from = addDays(now, -89);
+        break;
+      case 'halfyear':
+        from = addDays(now, -182);
+        break;
+      case 'year':
+        from = addDays(now, -364);
+        break;
+      default:
+        return;
+    }
+
+    const fromStr = toIsoLocalDate(from);
+    const toStr = toIsoLocalDate(to);
+    const fromEl = document.getElementById('dateFrom');
+    const toEl = document.getElementById('dateTo');
+    if (!fromEl || !toEl) return;
+
+    fromEl.value = fromStr;
+    toEl.value = toStr;
+    setQuickPeriodButtonLabel(quickPeriodLabels[key] || 'Период');
+
+    if (window.$) {
+      $('#dateFrom').val(fromStr);
+      $('#dateTo').val(toStr);
+      $('#dateTo').trigger('change');
+    } else {
+      toEl.dispatchEvent(new Event('change', { bubbles: true }));
+      if (typeof window.loadOverview === 'function') window.loadOverview();
+    }
+  }
+
+  function revenueVisualModeStorageKey(){
+    let owner = 'global';
+    try { owner = String((localStorage.getItem('owner_id') || sessionStorage.getItem('owner_id')) || 'global'); } catch (_) {}
+    return `dashboardRevenueVisualMode:${owner}`;
+  }
+
+  function normalizeRevenueVisualMode(mode){
+    const m = String(mode || '').trim().toLowerCase();
+    if (m === 'area' || m === 'combo' || m === 'bar' || m === 'line' || m === 'step') return m;
+    return 'bar';
+  }
+
+  function getRevenueVisualMode(){
+    try {
+      return normalizeRevenueVisualMode(localStorage.getItem(revenueVisualModeStorageKey()));
+    } catch (_) {
+      return 'bar';
+    }
+  }
+
+  function setRevenueVisualMode(mode){
+    const normalized = normalizeRevenueVisualMode(mode);
+    try { localStorage.setItem(revenueVisualModeStorageKey(), normalized); } catch (_) {}
+    return normalized;
+  }
+
+  function movingAverage(values, windowSize){
+    const src = Array.isArray(values) ? values : [];
+    const w = Math.max(1, Number(windowSize) || 1);
+    const out = [];
+    for (let i = 0; i < src.length; i++) {
+      const from = Math.max(0, i - w + 1);
+      let sum = 0;
+      let count = 0;
+      for (let j = from; j <= i; j++) {
+        sum += Number(src[j] || 0);
+        count++;
+      }
+      out.push(count ? Math.round(sum / count) : 0);
+    }
+    return out;
+  }
+
+  function renderRevenue(cats,data,mode){
+    if(chartRevenue) chartRevenue.destroy();
+    const isMobile = window.innerWidth < 900;
+    const axisFontSize = isMobile ? '24px' : '12px'; // БЫЛО 16px -> 24px
+    const tooltipFontSize = isMobile ? '32px' : '12px'; // БЫЛО 18px -> 32px
+    const view = normalizeRevenueVisualMode(mode);
+    const rounded = data.map(v => Math.round(v));
+    const trend = movingAverage(rounded, 3);
+
+    const baseOptions = {
+      xaxis:{
+          categories:cats,
+          labels: {
+              style: { fontSize: axisFontSize },
+              offsetX: isMobile ? 10 : 0 // Добавляем отступ слева для мобильных
+          }
+      },
+      yaxis: {
+          labels: { 
+              style: { fontSize: axisFontSize },
+              minWidth: isMobile ? 100 : 40, // Увеличиваем minWidth для мобильных до 100px
+              maxWidth: isMobile ? 100 : 160, // Фиксируем ширину
+              offsetX: isMobile ? 50 : 0 // Отступ для меток оси Y на мобильных
+          }
+      },
+      tooltip: {
+        style: { fontSize: tooltipFontSize },
+        y: { formatter: (val) => fmtCur(val) }
+      },
+      chart:{height:300,toolbar:{show:false}, fontFamily:'Inter, sans-serif',
+          padding: { left: isMobile ? 100 : 0 } // Увеличиваем паддинг слева с 60 до 100
+      },
+      dataLabels:{enabled:false}
+    };
+
+    const barPlot = { bar: { borderRadius: 5, columnWidth: '58%' } };
+    let options = {};
+
+    if (view === 'bar') {
+      options = {
+        ...baseOptions,
+        chart: { ...baseOptions.chart, type: 'bar' },
+        series: [{ name: 'Выручка', data: rounded }],
+        colors: ['#2563eb'],
+        stroke: { width: 0 },
+        plotOptions: barPlot,
+        legend: { show: false }
+      };
+    } else if (view === 'area') {
+      options = {
+        ...baseOptions,
+        chart: { ...baseOptions.chart, type: 'area' },
+        series: [{ name: 'Выручка', data: rounded }],
+        colors: ['#2563eb'],
+        stroke: { curve: 'smooth', width: 2 },
+        fill: {
+          type: 'gradient',
+          gradient: { shadeIntensity: 1, opacityFrom: 0.35, opacityTo: 0.06, stops: [0, 90, 100] }
+        },
+        legend: { show: false }
+      };
+    } else if (view === 'line') {
+      options = {
+        ...baseOptions,
+        chart: { ...baseOptions.chart, type: 'line' },
+        series: [{ name: 'Выручка', data: rounded }],
+        colors: ['#1d4ed8'],
+        stroke: { curve: 'smooth', width: 3 },
+        markers: { size: isMobile ? 3 : 2 },
+        legend: { show: false }
+      };
+    } else if (view === 'step') {
+      options = {
+        ...baseOptions,
+        chart: { ...baseOptions.chart, type: 'line' },
+        series: [{ name: 'Выручка', data: rounded }],
+        colors: ['#0f766e'],
+        stroke: { curve: 'stepline', width: 3 },
+        markers: { size: isMobile ? 2 : 1 },
+        legend: { show: false }
+      };
+    } else {
+      options = {
+        ...baseOptions,
+        chart: { ...baseOptions.chart, type: 'line' },
+        series: [
+          { name: 'Выручка', type: 'bar', data: rounded },
+          { name: 'Тренд', type: 'line', data: trend }
+        ],
+        colors: ['#60a5fa', '#1d4ed8'],
+        stroke: { curve: 'smooth', width: [0, 3] },
+        plotOptions: barPlot,
+        legend: { show: true, position: 'top', horizontalAlign: 'right' }
+      };
+    }
+
+    const target = document.querySelector("#revenueChart");
+    if (!target) return;
+
+    try {
+      chartRevenue = new ApexCharts(target, options);
+      chartRevenue.render();
+    } catch (err) {
+      console.error('renderRevenue mode failed, fallback to area', view, err);
+      try {
+        // Secondary fallback for older Apex mixed-chart parsers
+        if (view === 'combo') {
+          const comboFallback = {
+            ...options,
+            series: [
+              { name: 'Выручка', type: 'column', data: rounded },
+              { name: 'Тренд', type: 'line', data: trend }
+            ]
+          };
+          chartRevenue = new ApexCharts(target, comboFallback);
+          chartRevenue.render();
+          return;
+        }
+      } catch (err2) {
+        console.error('renderRevenue combo fallback failed', err2);
+      }
+
+      const safeArea = {
+        ...baseOptions,
+        chart: { ...baseOptions.chart, type: 'area' },
+        series: [{ name: 'Выручка', data: rounded }],
+        colors: ['#2563eb'],
+        stroke: { curve: 'smooth', width: 2 },
+        fill: {
+          type: 'gradient',
+          gradient: { shadeIntensity: 1, opacityFrom: 0.35, opacityTo: 0.06, stops: [0, 90, 100] }
+        },
+        legend: { show: false }
+      };
+      chartRevenue = new ApexCharts(target, safeArea);
+      chartRevenue.render();
+    }
+  }
+  function renderPie(cash,cashless){
+    if(chartPie) chartPie.destroy();
+    const total = Math.max(0, Number(cash || 0) + Number(cashless || 0));
+    const labels = ['Безнал','Наличные'];
+    chartPie = new ApexCharts(document.querySelector("#paymentPieChart"), {
+      series:[cashless,cash],
+      chart:{type:'donut',height:250},
+      labels: labels,
+      colors:['#2563eb','#10b981'],
+      dataLabels:{enabled:false},
+      legend:{
+        position:'bottom',
+        formatter: function(seriesName, opts){
+          const value = Number(opts.w.globals.series[opts.seriesIndex] || 0);
+          const pct = total > 0 ? Math.round((value / total) * 100) : 0;
+          return `${seriesName} ${pct}%`;
+        }
+      },
+      tooltip:{y:{formatter:val=>fmtCur(val)}}
+    });
+    chartPie.render();
+  }
+  function renderHourly(data,cats){
+    if(chartHourly) chartHourly.destroy();
+    const isMobile = window.innerWidth < 900;
+    const axisFontSize = isMobile ? '24px' : '12px';
+    const tooltipFontSize = isMobile ? '32px' : '12px';
+    chartHourly = new ApexCharts(document.querySelector("#hourlyChart"), {
+      series:[{name:'Продажи', data}],
+      chart:{
+          type:'bar',
+          height:250,
+          toolbar:{show:false},
+          fontFamily:'Inter, sans-serif',
+          padding: { left: isMobile ? 100 : 0 }, // Увеличиваем паддинг слева
+          offsetX: isMobile ? -10 : 0 // Сдвигаем весь график влево на 10px для мобильных
+      },
+      plotOptions:{bar:{borderRadius:4}},
+      dataLabels:{enabled:false},
+      xaxis:{
+          categories:cats,
+          labels: {
+              style: { fontSize: axisFontSize },
+              offsetY: isMobile ? 15 : 0 // Увеличиваем вертикальный отступ для меток оси X на мобильных
+          }
+      },
+      yaxis: {
+          labels: { 
+              style: { fontSize: axisFontSize },
+              minWidth: isMobile ? 100 : 30, // Увеличиваем minWidth для мобильных до 100px
+              maxWidth: isMobile ? 100 : 160 // Фиксируем ширину
+          }
+      },
+      tooltip: { style: { fontSize: tooltipFontSize } },
+      colors:['#8b5cf6'],
+      chart:{type:'bar',height:250,toolbar:{show:false}, fontFamily:'Inter, sans-serif',
+          padding: { left: isMobile ? 100 : 0 }, // Увеличиваем паддинг слева с 60 до 100
+          offsetX: isMobile ? -20 : 0 // Сдвигаем весь график влево еще больше для мобильных
+      }
+    });
+    chartHourly.render();
+  }
+  function renderTop(elId,cats,data,color,extraData,expanded){
+    const target=document.getElementById(elId);
+    if(!target) return;
+    if(elId==='topMachinesChartAlt' && chartTopM) chartTopM.destroy();
+    if(elId==='topProductsChart' && chartTopP) chartTopP.destroy();
+
+    const isMobile = window.innerWidth < 900;
+    const axisFontSize = isMobile ? '20px' : '14px'; // ещё крупнее подписи осей
+    const tooltipFontSize = isMobile ? 28 : 14; // крупнее всплывашки
+    const dataLabelFontSize = isMobile ? 18 : 12; // Подписи на барах крупнее
+    const rowCount = Math.max(1, data.length || 0);
+    const chartHeight = (() => {
+      if (expanded) {
+        // Keep row density unchanged in full-list mode (no squeeze by max-height cap)
+        return isMobile
+          ? Math.max(320, rowCount * 38)
+          : Math.max(260, rowCount * 28);
+      }
+      return isMobile
+        ? Math.max(320, Math.min(820, rowCount * 38))
+        : Math.max(260, Math.min(520, rowCount * 28));
+    })();
+
+    const isMachines = elId.startsWith('topMachinesChart');
+    const showXAxisLabels = (!isMachines) || elId==='topMachinesChartAlt';
+    const valueForIndex = (index) => {
+      const raw = cats[index];
+      if (raw == null) return '';
+      if (isMachines) return (window.machineNames && window.machineNames[String(raw)]) || String(raw);
+      return String(raw);
+    };
+    const machineCodeForValue = (value) => {
+      const key = String(value == null ? '' : value);
+      return (window.machineCodes && window.machineCodes[key]) || key;
+    };
+    const inst = new ApexCharts(target,{
+      series:[{data:data.map(v=>Math.round(v))}],
+      chart:{
+          type:'bar',
+          height: chartHeight,
+          toolbar:{show:false},
+          fontFamily:'Inter, sans-serif',
+          background:'#f8fafc', // Лёгкий фон, чтобы подписи вне бара были видимы
+          events:{
+            dataPointSelection: function(_event, _chartContext, opts){
+              const index = Number(opts && opts.dataPointIndex);
+              if (!Number.isInteger(index) || index < 0) return;
+              const value = valueForIndex(index);
+              if (!value) return;
+              setOverviewTooltipFilterValue(value);
+              if (window.innerWidth >= 900) return;
+              const now = Date.now();
+              const prev = window.__overviewLastChartTap || {};
+              const samePoint = prev.elId === elId && prev.index === index && (now - Number(prev.ts || 0)) <= 1400;
+              if (samePoint) {
+                window.__overviewLastChartTap = null;
+                applyOverviewFilterValue(value);
+                return;
+              }
+              window.__overviewLastChartTap = { elId, index, ts: now, value };
+            },
+            dataPointMouseEnter: function(_event, _chartContext, opts){
+              const index = Number(opts && opts.dataPointIndex);
+              if (!Number.isInteger(index) || index < 0) return;
+              setOverviewTooltipFilterValue(valueForIndex(index));
+            },
+            mouseLeave: function(){
+              setOverviewTooltipFilterValue('');
+            }
+          }
+      },
+      plotOptions:{
+          bar:{
+              horizontal:true,
+              borderRadius:4,
+              dataLabels: { position: 'bottom' },
+              barHeight: '85%' // чуть шире (толще) полосы
+          }
+      },
+      dataLabels: {
+        enabled:true,
+        textAnchor: 'start', // Теперь текст начинается отсюда
+        style:{colors:['#0f172a'],fontSize: `${dataLabelFontSize}px`, fontFamily:'Inter, sans-serif'}, // Тёмные подписи видимы и вне бара
+        formatter:(val,opts)=>{
+          if (extraData && extraData[opts.dataPointIndex]) {
+              return extraData[opts.dataPointIndex];
+          }
+          const id = cats[opts.dataPointIndex]||'';
+          const addr = (window.machineNames && window.machineNames[id]) || '';
+          const label = isMachines ? (addr || machineCodeForValue(id)) : (addr || id);
+          return `${label}`;
+        },
+        offsetX: 10, // Отступ 10px ВПРАВО (внутрь бара) от начала бара
+        dropShadow:{enabled:false},
+      },
+      xaxis:{
+          categories:cats, 
+          labels:{
+              show: showXAxisLabels,
+              style: { fontSize: axisFontSize },
+              offsetY: isMobile ? 14 : 6
+          }
+      },
+      yaxis:{
+          labels:{
+              style: { fontSize: axisFontSize },
+              // КЛЮЧЕВОЕ ИСПРАВЛЕНИЕ: Резервируем МНОГО места под названия автоматов слева
+              minWidth: isMobile ? 250 : 120, // Увеличил для мобильных до 250px
+              maxWidth: isMobile ? 250 : 300, // Установил maxWidth равным minWidth для фиксации ширины
+              formatter: (value) => {
+                  if (isMachines) {
+                      return machineCodeForValue(value);
+                  }
+                  // Обрезаем слишком длинные названия, чтобы не ломали верстку
+                  if (typeof value === 'string' && value.length > 25) {
+                      return value.substring(0, 25) + '...';
+                  }
+                  return value;
+              }
+          }
+      },
+      colors:[color],
+      grid:{
+        padding:{left:8,right:10,bottom:isMobile?42:24, top:10}
+      },
+      tooltip:(()=>{ 
+        const cfg = {
+          style: { fontSize: `${tooltipFontSize + (isMobile ? 8 : 0)}px` }, // крупнее на мобильном
+          theme: 'light', // светлый фон для читаемости
+          followCursor: false,
+          y:{
+            formatter:(val,opts)=>{
+              if (elId==='topProductsChart' && extraData && extraData[opts.dataPointIndex]){
+                return `${fmtCur(val)} • ${extraData[opts.dataPointIndex]}`;
+              }
+              return fmtCur(val);
+            },
+            title:{formatter:()=>''} // убираем series-1 в тултипе
+          },
+          x:{formatter:(val,opts)=>{
+            if(isMachines){
+              const id=cats[opts.dataPointIndex]||'';
+              const addr=(window.machineNames && window.machineNames[id])||'';
+              const code = machineCodeForValue(id);
+              return addr ? `${code} | ${addr}` : code;
+            }
+            return val;
+          }}
+        };
+        if (isMobile) {
+          cfg.fixed = { enabled:true, position:'top', offsetY: 30 };
+        } else if (expanded) {
+          // In full-list mode keep revenue tooltip near the hovered row (visible while scrolling).
+          cfg.followCursor = true;
+          cfg.fixed = { enabled:false };
+        } else {
+          cfg.fixed = { enabled:true, position:'topRight', offsetX: -12, offsetY: 10 };
+        }
+        return cfg;
+      })()
+    });
+    inst.render();
+    const holdValues = isMachines
+      ? cats.map(cat => (window.machineNames && window.machineNames[String(cat)]) || String(cat || ''))
+      : cats.map(cat => String(cat || ''));
+    attachOverviewChartLongPress(target, {
+      values: holdValues,
+      textSelector: isMachines ? '.apexcharts-datalabels text' : '.apexcharts-yaxis text',
+      barSelector: '.apexcharts-bar-area'
+    });
+    if(isMachines) chartTopM=inst; else chartTopP=inst;
+  }
+  function updateOverviewFilterClearButton(){
+    const input = document.getElementById('filterText');
+    const clearBtn = document.getElementById('filterTextClearBtn');
+    if (!input || !clearBtn) return;
+    clearBtn.classList.toggle('d-none', !String(input.value || '').trim());
+  }
+  function applyOverviewFilterValue(value){
+    const input = document.getElementById('filterText');
+    if (!input) return;
+    const nextValue = String(value || '').trim();
+    const currentValue = String(input.value || '').trim();
+    input.value = (currentValue && currentValue.toLowerCase() === nextValue.toLowerCase()) ? '' : nextValue;
+    updateOverviewFilterClearButton();
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+  function setOverviewTooltipFilterValue(value){
+    const tooltip = document.querySelector('.apexcharts-tooltip');
+    const nextValue = String(value || '').trim();
+    window.__overviewTooltipFilterValue = nextValue;
+    if (!tooltip) return;
+    if (nextValue) tooltip.setAttribute('data-filter-value', nextValue);
+    else tooltip.removeAttribute('data-filter-value');
+  }
+  function bindOverviewTooltipInteraction(){
+    if (window.__overviewTooltipInteractionBound) return;
+    window.__overviewTooltipInteractionBound = true;
+    const handle = (event) => {
+      const tooltip = event.target && event.target.closest('.apexcharts-tooltip');
+      if (!tooltip) return;
+      const value = tooltip.getAttribute('data-filter-value') || window.__overviewTooltipFilterValue || '';
+      if (!value) return;
+      event.preventDefault();
+      applyOverviewFilterValue(value);
+    };
+    document.addEventListener('click', handle);
+    document.addEventListener('touchend', handle, { passive: false });
+  }
+  function bindLongPress(el, value){
+    if (!el || !value) return;
+    let timer = null;
+    let fired = false;
+    const clearTimer = () => {
+      if (timer) clearTimeout(timer);
+      timer = null;
+    };
+    const start = (event) => {
+      if (event.type === 'mousedown' && event.button !== 0) return;
+      fired = false;
+      clearTimer();
+      timer = setTimeout(() => {
+        fired = true;
+        applyOverviewFilterValue(value);
+      }, 500);
+    };
+    const end = () => {
+      clearTimer();
+    };
+    el.addEventListener('mousedown', start);
+    el.addEventListener('touchstart', start, { passive: true });
+    el.addEventListener('mouseup', end);
+    el.addEventListener('mouseleave', end);
+    el.addEventListener('touchend', end);
+    el.addEventListener('touchcancel', end);
+    el.addEventListener('dblclick', (event) => {
+      event.preventDefault();
+      clearTimer();
+      applyOverviewFilterValue(value);
+    });
+    el.addEventListener('contextmenu', (event) => {
+      if (fired) event.preventDefault();
+    });
+  }
+  function attachOverviewChartLongPress(target, options){
+    if (!target || !options || !Array.isArray(options.values)) return;
+    const values = options.values;
+    const textNodes = Array.from(target.querySelectorAll(options.textSelector || ''));
+    textNodes.forEach((node, index) => bindLongPress(node, values[index]));
+    const barNodes = Array.from(target.querySelectorAll(options.barSelector || ''));
+    barNodes.forEach((node, index) => bindLongPress(node, values[index]));
+  }
+  function updateOverviewTopToggleButtons(){
+    const setState = (btnId, expanded) => {
+      const btn = document.getElementById(btnId);
+      if (!btn) return;
+      const icon = expanded ? 'bi-dash-lg' : 'bi-plus-lg';
+      const text = expanded ? 'Свернуть' : 'Показать все';
+      btn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+      btn.innerHTML = `<i class="bi ${icon}"></i><span>${text}</span>`;
+    };
+    setState('toggleTopMachines', overviewExpandMachines);
+    setState('toggleTopProducts', overviewExpandProducts);
+  }
+  function updateOverviewMeta({ periodText, mach, text, machineNames }) {
+    const bar = document.getElementById('overviewMetaBar');
+    if (!bar) return;
+    const periodChip = document.getElementById('overviewPeriodChip');
+    const machineChip = document.getElementById('overviewMachineChip');
+    const filterChip = document.getElementById('overviewFilterChip');
+    const updatedChip = document.getElementById('overviewUpdatedChip');
+
+    let machineLabel = 'Все';
+    if (mach) {
+      let selectedText = '';
+      try {
+        if (window.$) selectedText = $('#machineId').find('option:selected').text().trim();
+      } catch (_) {}
+      if (selectedText && !/все/i.test(selectedText)) machineLabel = selectedText;
+      else machineLabel = (machineNames && machineNames[mach]) || mach;
+    }
+    const filterText = String(text || '').trim();
+    const updatedText = new Date().toLocaleString('ru-RU');
+
+    if (periodChip) {
+      periodChip.textContent = `Период: ${periodText || '—'}`;
+      periodChip.title = periodText || '';
+    }
+    if (machineChip) {
+      machineChip.textContent = `Автомат: ${machineLabel}`;
+      machineChip.title = machineLabel || '';
+    }
+    if (filterChip) {
+      filterChip.textContent = `Фильтр: ${filterText || 'без текста'}`;
+      filterChip.title = filterText || '';
+    }
+    if (updatedChip) updatedChip.textContent = `Обновлено: ${updatedText}`;
+  }
+  async function loadOverview(){
+    const token = localStorage.getItem('token') || sessionStorage.getItem('token');
+    const owner = localStorage.getItem('owner_id') || sessionStorage.getItem('owner_id');
+    const memberSessionToken = localStorage.getItem('member_session_token') || sessionStorage.getItem('member_session_token');
+    if (!token || !owner) return;
+
+    const dFrom = document.getElementById('dateFrom').value;
+    const dTo = document.getElementById('dateTo').value;
+    const mach = window.$ ? $('#machineId').val() : null;
+    const text = document.getElementById('filterText').value || '';
+    const revenueDailyWindow = resolveRevenueDailyWindow(dFrom, dTo, 7);
+    const baseBody = {
+      token,
+      ownerId: owner,
+      memberSessionToken,
+      MachineId: mach,
+      DateFrom: dFrom,
+      DateTo: dTo,
+      FilterText: text,
+      SellTypes: 'all',
+      TopMachinesLimit: overviewExpandMachines ? 5000 : 15,
+      TopProductsLimit: overviewExpandProducts ? 5000 : 15
+    };
+    updateOverviewTopToggleButtons();
+
+    try {
+      const resp = await fetch('/api/db/overview', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(baseBody)
+      });
+      if (!resp.ok) {
+        let err = {};
+        try { err = await resp.json(); } catch (_) {}
+        throw new Error(err.error || `HTTP ${resp.status}`);
+      }
+      const result = await resp.json();
+
+      const totals = result.totals || {};
+      let cash = Number(totals.cash || 0);
+      let cashless = Number(totals.cashless || 0);
+      let other = Number(totals.other || 0);
+      let totalDisplay = Number(totals.total_display || totals.total || 0);
+      const totalCount = Number(totals.count || 0);
+
+      if (!Number.isFinite(cash)) cash = 0;
+      if (!Number.isFinite(cashless)) cashless = 0;
+      if (!Number.isFinite(other)) other = 0;
+      if (!Number.isFinite(totalDisplay)) totalDisplay = 0;
+
+      const revEl = document.getElementById('kpiRevenue');
+      if (revEl) {
+        const breakdown = `(Безнал: ${fmtCur(cashless)}, Нал: ${fmtCur(cash)}, Прочее ${fmtCur(other)})`;
+        revEl.innerHTML = `${fmtCur(totalDisplay)}<div class="kpi-breakdown kpi-trend text-muted" style="font-size:0.525em;font-weight:400;">${breakdown}</div>`;
+      }
+
+      if (document.getElementById('kpiCount')) {
+        document.getElementById('kpiCount').textContent = fmt(totalCount);
+      }
+
+      const todayStr = getTodayIso();
+      const monthStart = (() => {
+        const d = new Date();
+        d.setDate(1);
+        d.setHours(0, 0, 0, 0);
+        return toIsoLocalDate(d);
+      })();
+      function periodLabel() {
+        if (dFrom && dFrom === todayStr && (!dTo || dTo === todayStr)) return 'За сегодня';
+        if (dFrom && dFrom === monthStart) return 'За месяц';
+        if (dFrom && dTo) return `${dFrom} - ${dTo}`;
+        if (dFrom) return `С ${dFrom}`;
+        if (dTo) return `До ${dTo}`;
+        return 'За всё время';
+      }
+      const periodText = periodLabel();
+      if (document.getElementById('kpiRevenueSub')) document.getElementById('kpiRevenueSub').textContent = periodText;
+      if (document.getElementById('kpiCountSub')) document.getElementById('kpiCountSub').textContent = periodText;
+      if (document.getElementById('kpiAvgCheck')) {
+        const avg = totalCount > 0 ? Math.round(totalDisplay / totalCount) : 0;
+        document.getElementById('kpiAvgCheck').textContent = fmtCur(avg);
+      }
+
+      const machineStats = result.machines || {};
+      let totalM = Number(machineStats.total || 0);
+      let activeCount = Number(machineStats.active || 0);
+      if (mach) {
+        totalM = 1;
+        activeCount = activeCount > 0 ? 1 : 0;
+      }
+      const kpiVal = document.getElementById('kpiMachines');
+      const kpiSub = document.getElementById('kpiMachinesSub');
+      if (kpiVal && kpiSub) {
+        if (totalM === 0 && activeCount > 0) {
+          kpiVal.textContent = `${activeCount} / ?`;
+          kpiSub.textContent = `(${activeCount} активных из неизвестных)`;
+        } else if (totalM === 0) {
+          kpiVal.textContent = '—';
+          kpiSub.textContent = 'Нет данных о сети';
+        } else {
+          const pct = Math.round((activeCount / totalM) * 100);
+          kpiVal.textContent = `${pct}%`;
+          kpiSub.textContent = `Активных: ${activeCount} из ${totalM} терминалов`;
+        }
+      }
+
+      renderPie(cash, cashless);
+
+      const topMachinesRows = Array.isArray(result.topMachines) ? result.topMachines : [];
+      const topProductsRows = Array.isArray(result.topProducts) ? result.topProducts : [];
+      const machineNames = {};
+      const machineCodes = {};
+      topMachinesRows.forEach(m => {
+        if (m && m.machine_id != null) {
+          const key = String(m.machine_id);
+          machineNames[key] = m.machine_address || m.machine_name || key;
+          machineCodes[key] = String(m.machine_name || key);
+        }
+      });
+      window.machineNames = machineNames;
+      window.machineCodes = machineCodes;
+      updateOverviewMeta({ periodText, mach, text, machineNames });
+
+      let dailyRows = Array.isArray(result?.series?.daily) ? result.series.daily : [];
+      if (revenueDailyWindow.override) {
+        try {
+          const revenueResp = await fetch('/api/db/overview', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              ...baseBody,
+              DateFrom: revenueDailyWindow.from,
+              DateTo: revenueDailyWindow.to,
+              TopMachinesLimit: 1,
+              TopProductsLimit: 1
+            })
+          });
+          if (revenueResp.ok) {
+            const revenueJson = await revenueResp.json();
+            if (Array.isArray(revenueJson?.series?.daily)) {
+              dailyRows = revenueJson.series.daily;
+            }
+          }
+        } catch (err) {
+          console.warn('revenue min-range request failed, fallback to current range', err);
+        }
+      }
+      const dailyMap = {};
+      dailyRows.forEach(r => {
+        if (!r || !r.date) return;
+        const key = String(r.date).slice(0, 10);
+        dailyMap[key] = Number(r.revenue || 0);
+      });
+      const sortedDays = revenueDailyWindow.fillRange
+        ? buildDailyIsoRange(revenueDailyWindow.from, revenueDailyWindow.to)
+        : Object.keys(dailyMap).sort();
+
+      const gran = (document.getElementById('revGranularity') || {}).value || 'day';
+      const revMode = (document.getElementById('revDisplayMode') || {}).value || getRevenueVisualMode();
+      let cats = [];
+      let data = [];
+      if (gran === 'day') {
+        cats = sortedDays.map(iso => {
+          const p = iso.split('-');
+          return `${p[2]}.${p[1]}`;
+        });
+        data = sortedDays.map(k => dailyMap[k] || 0);
+      } else if (gran === 'month') {
+        const map = {};
+        sortedDays.forEach(k => {
+          const parts = k.split('-');
+          const mk = `${parts[0]}-${parts[1]}`;
+          map[mk] = (map[mk] || 0) + (dailyMap[k] || 0);
+        });
+        const keys = Object.keys(map).sort();
+        cats = keys.map(k => {
+          const p = k.split('-');
+          return `${p[1]}.${p[0].slice(2)}`;
+        });
+        data = keys.map(k => map[k]);
+      } else {
+        const map = {};
+        sortedDays.forEach(k => {
+          const y = k.split('-')[0];
+          map[y] = (map[y] || 0) + (dailyMap[k] || 0);
+        });
+        const keys = Object.keys(map).sort();
+        cats = keys;
+        data = keys.map(k => map[k]);
+      }
+
+      if (cats.length) {
+        renderRevenue(cats, data, revMode);
+      } else {
+        document.getElementById('revenueChart').innerHTML = '<div class="text-muted text-center">Нет данных</div>';
+      }
+
+      const mode = (document.getElementById('hourMode') || {}).value || 'hour';
+      if (mode === 'weekday') {
+        const wd = [0, 0, 0, 0, 0, 0, 0];
+        const weekdayRows = Array.isArray(result?.series?.weekday) ? result.series.weekday : [];
+        weekdayRows.forEach(r => {
+          const day = Number(r && r.isoWeekday);
+          if (day >= 1 && day <= 7) wd[day - 1] = Number(r.revenue || 0);
+        });
+        renderHourly(wd.map(v => Math.round(v)), ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс']);
+      } else {
+        const hours = new Array(24).fill(0);
+        const hourlyRows = Array.isArray(result?.series?.hourly) ? result.series.hourly : [];
+        hourlyRows.forEach(r => {
+          const h = Number(r && r.hour);
+          if (h >= 0 && h <= 23) hours[h] = Number(r.revenue || 0);
+        });
+        renderHourly(hours.map(v => Math.round(v)), Array.from({ length: 24 }, (_, i) => `${i}:00`));
+      }
+
+      if (topMachinesRows.length) {
+        renderTop(
+          'topMachinesChartAlt',
+          topMachinesRows.map(m => String(m.machine_id)),
+          topMachinesRows.map(m => Number(m.revenue || 0)),
+          '#9ca3af',
+          null,
+          overviewExpandMachines
+        );
+      } else {
+        if (chartTopM) { chartTopM.destroy(); chartTopM = null; }
+        const mEl = document.getElementById('topMachinesChartAlt');
+        if (mEl) mEl.innerHTML = '<div class="text-muted text-center">Нет данных</div>';
+      }
+
+      if (topProductsRows.length) {
+        renderTop(
+          'topProductsChart',
+          topProductsRows.map(p => p.product_name),
+          topProductsRows.map(p => Number(p.revenue || 0)),
+          '#f59e0b',
+          topProductsRows.map(p => `${Number(p.sales_count || 0)} шт`),
+          overviewExpandProducts
+        );
+      } else {
+        if (chartTopP) { chartTopP.destroy(); chartTopP = null; }
+        const pEl = document.getElementById('topProductsChart');
+        if (pEl) pEl.innerHTML = '<div class="text-muted text-center">Нет данных</div>';
+      }
+    } catch (e) {
+      console.error('loadOverview failed', e);
+      const revEl = document.getElementById('kpiRevenue');
+      if (revEl) revEl.textContent = 'Ошибка загрузки';
+      const countEl = document.getElementById('kpiCount');
+      if (countEl) countEl.textContent = '—';
+      const avgEl = document.getElementById('kpiAvgCheck');
+      if (avgEl) avgEl.textContent = '—';
+    }
+  }
+  window.loadOverview = loadOverview;
+
+  document.addEventListener('DOMContentLoaded', function(){
+    // синхронизация с верхними табами, без боковой панели
+    document.querySelectorAll('#nav-tab button[data-bs-toggle="tab"]').forEach(btn=>{
+      btn.addEventListener('shown.bs.tab', function(){
+        const target=this.getAttribute('data-bs-target');
+        if(target==='#nav-overview') {
+            loadOverview();
+        }
+      });
+    });
+    const refreshBtn=document.getElementById('refreshOverview');
+    if(refreshBtn) refreshBtn.addEventListener('click', function(e){e.preventDefault(); loadOverview();});
+    const applyBtn=document.getElementById('applyOverview');
+    if(applyBtn) applyBtn.addEventListener('click', function(e){e.preventDefault(); loadOverview();});
+    const filterInput = document.getElementById('filterText');
+    const filterClearBtn = document.getElementById('filterTextClearBtn');
+    if (filterInput) {
+      updateOverviewFilterClearButton();
+      filterInput.addEventListener('input', updateOverviewFilterClearButton);
+      filterInput.addEventListener('change', updateOverviewFilterClearButton);
+    }
+    bindOverviewTooltipInteraction();
+    if (filterClearBtn && filterInput) {
+      filterClearBtn.addEventListener('click', function(e){
+        e.preventDefault();
+        if (!filterInput.value) return;
+        filterInput.value = '';
+        updateOverviewFilterClearButton();
+        filterInput.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+    }
+    const revSel=document.getElementById('revGranularity'); if(revSel) revSel.addEventListener('change', loadOverview);
+    const revModeSel = document.getElementById('revDisplayMode');
+    if (revModeSel) {
+      const cachedMode = getRevenueVisualMode();
+      revModeSel.value = cachedMode;
+      setRevenueVisualMode(cachedMode);
+      revModeSel.addEventListener('change', function(){
+        setRevenueVisualMode(revModeSel.value);
+        loadOverview();
+      });
+    }
+    const hrSel=document.getElementById('hourMode'); if(hrSel) hrSel.addEventListener('change', loadOverview);
+    const topMBtn = document.getElementById('toggleTopMachines');
+    if (topMBtn) topMBtn.addEventListener('click', function(e){
+      e.preventDefault();
+      overviewExpandMachines = !overviewExpandMachines;
+      updateOverviewTopToggleButtons();
+      loadOverview();
+    });
+    const topPBtn = document.getElementById('toggleTopProducts');
+    if (topPBtn) topPBtn.addEventListener('click', function(e){
+      e.preventDefault();
+      overviewExpandProducts = !overviewExpandProducts;
+      updateOverviewTopToggleButtons();
+      loadOverview();
+    });
+    const periodPresetMenu = document.getElementById('periodPresetMenu');
+    if (periodPresetMenu) {
+      periodPresetMenu.addEventListener('click', function(e){
+        const btn = e.target && e.target.closest('button[data-period]');
+        if (!btn) return;
+        e.preventDefault();
+        applyQuickPeriodPreset(btn.getAttribute('data-period'));
+      });
+    }
+    setQuickPeriodButtonLabel('Период');
+    updateOverviewTopToggleButtons();
+    
+    // Add listener to main nav refresh button to handle Overview tab
+    const navRefreshLink = document.getElementById('nav-refresh-link');
+    if (navRefreshLink) {
+        navRefreshLink.addEventListener('click', function() {
+            const overviewTab = document.getElementById('nav-overview-tab');
+            if (overviewTab && overviewTab.classList.contains('active')) {
+                loadOverview();
+            }
+        });
+    }
+
+    const ovBtn=document.getElementById('nav-overview-tab');
+    if(ovBtn && ovBtn.classList.contains('active')) setTimeout(loadOverview, 400);
+  });
+  window.addEventListener('pageshow', function(){
+    try {
+      const ovBtn = document.getElementById('nav-overview-tab');
+      if (ovBtn && ovBtn.classList.contains('active') && typeof window.loadOverview === 'function') {
+        setTimeout(window.loadOverview, 150);
+      }
+    } catch (_) {}
+  });
+})();
+</script>
+
+
+<script>
+document.addEventListener('DOMContentLoaded', function(){
+  var t = document.getElementById('machines-table');
+  if (!t) return;
+  var rows = Array.from(t.querySelectorAll('tr'));
+  var longCols = new Set();
+  rows.forEach(function(row){
+    Array.from(row.cells).forEach(function(cell, idx){
+      var txt = (cell.textContent||'').trim();
+      if (txt.length > 20 && /[A-Za-zА-Яа-я]/.test(txt)) longCols.add(idx);
+    });
+  });
+  longCols.forEach(function(idx){
+    Array.from(t.querySelectorAll('tr')).forEach(function(tr){
+      var c = tr.cells[idx]; if (c) c.classList.add('wrap');
+    });
+  });
+});
+</script>
+
+    <script src="desktop-scaler.js"></script>
+    <script src="fab-controller.js"></script>
+  <script src="mobile-extras.js"></script>
+<script src="table-resizer.js"></script>
+  <script src="column-layout.js"></script>
+<script src="bottom-dock.js"></script>
+  <script src="logout.js"></script>
+  <script src="/pinch-lock.js"></script>
+
+ 
+
+<script>
+(function(){
+  function activateTab(key){
+    if(!key) return false;
+    var canon = String(key).toLowerCase();
+    if (/(refund|bank|возврат)/.test(canon)) canon='refunds';
+    if (/(machine|terminal|автом)/.test(canon)) canon='machines';
+    var sel = [
+      '#nav-'+canon+'-tab',
+      '[data-bs-target="#nav-'+canon+'"]',
+      'a[href="#nav-'+canon+'"]',
+      'button#nav-'+canon+'-tab',
+      '[aria-controls="nav-'+canon+'"]'
+    ];
+    for (var i=0;i<sel.length;i++){ var el=document.querySelector(sel[i]); if(el){ el.click(); return true; } }
+    return false;
+  }
+  document.addEventListener('DOMContentLoaded', function(){
+    try{
+      var k = sessionStorage.getItem('dashTargetTab'); if (k) sessionStorage.removeItem('dashTargetTab');
+      var h = location.hash||''; var m = /tab=([a-z\-]+)/i.exec(h);
+      var key = k || (m ? m[1] : '');
+      if (key) setTimeout(function(){ activateTab(key); }, 50);
+    }catch(e){}
+  });
+})();
+</script>
+
+</body>
+</html>

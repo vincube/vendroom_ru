@@ -1,0 +1,32 @@
+
+/* Pro table overrides for 'Продажи (Сводка)' */
+#sales-result-container{
+  padding: 0 !important;
+  overflow: visible !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+.pro-table {
+  width: 100% !important;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.pro-table thead th {
+  position: sticky;
+  top: 0;
+  background: var(--surface-color, #fff);
+  z-index: 1;
+  border-bottom: 1px solid var(--border-color, #dee2e6);
+  white-space: nowrap;
+}
+.pro-table tbody tr:hover { background-color: rgba(0,0,0,0.03); }
+.pro-table th, .pro-table td {
+  vertical-align: middle;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (max-width: 900px){
+  .table-mode-fit .pro-table{ table-layout: fixed; }
+}

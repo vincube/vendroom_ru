@@ -1,0 +1,286 @@
+body[data-page="credit"] {
+  --credit-bg: #f5f7fb;
+  --credit-surface: #ffffff;
+  --credit-border: #e2e8f0;
+  --credit-ink: #0f172a;
+  --credit-muted: #64748b;
+  --credit-accent: #1d4ed8;
+  --credit-accent-soft: rgba(29, 78, 216, .08);
+  background: linear-gradient(180deg, #f8fafc 0%, #eef2f7 100%);
+  color: var(--credit-ink);
+  font-family: 'Manrope', sans-serif;
+  font-size: 14px;
+}
+
+body[data-page="credit"] .main-container {
+  max-width: 1500px;
+  margin: 0 auto;
+}
+
+body[data-page="credit"] .app-header {
+  background: transparent;
+  border-bottom: 0;
+}
+
+body[data-page="credit"] .app-title {
+  font-size: 20px;
+  letter-spacing: .01em;
+}
+
+body[data-page="credit"] .card {
+  border: 1px solid var(--credit-border);
+  border-radius: 14px;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.06);
+  background: var(--credit-surface);
+}
+
+body[data-page="credit"] .card .card-body {
+  padding: 14px;
+}
+
+body[data-page="credit"] .nav-tabs .nav-link {
+  font-size: 13px;
+  color: var(--credit-muted);
+}
+
+body[data-page="credit"] .nav-tabs .nav-link.active {
+  color: var(--credit-ink);
+  font-weight: 600;
+}
+
+body[data-page="credit"] .form-label {
+  font-size: 12px;
+  color: var(--credit-muted);
+}
+
+body[data-page="credit"] .form-control,
+body[data-page="credit"] .form-select {
+  font-size: 13px;
+}
+
+body[data-page="credit"] .btn {
+  font-size: 13px;
+}
+
+body[data-page="credit"] .btn-sm {
+  font-size: 12px;
+}
+
+body[data-page="credit"] .credit-kpi .card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+body[data-page="credit"] .credit-kpi-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: .02em;
+  color: var(--credit-muted);
+}
+
+body[data-page="credit"] .credit-kpi-value {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+body[data-page="credit"] .credit-kpi-sub {
+  font-size: 11px;
+}
+
+body[data-page="credit"] .credit-kpis-secondary .credit-kpi-value {
+  font-size: 20px;
+}
+
+body[data-page="credit"] .credit-mini .card-body {
+  padding: .65rem .75rem;
+}
+
+body[data-page="credit"] .credit-mini-label {
+  font-size: 11px;
+  color: var(--credit-muted);
+}
+
+body[data-page="credit"] .credit-mini-value {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+body[data-page="credit"] .credit-mini-sub {
+  font-size: 11px;
+}
+
+body[data-page="credit"] .client-meta-bar {
+  background: #f8fafc;
+  border: 1px solid var(--credit-border);
+  border-radius: 10px;
+  padding: 8px;
+}
+
+body[data-page="credit"] .meta-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #fff;
+  border: 1px solid var(--credit-border);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 11px;
+  line-height: 1.2;
+  color: var(--credit-ink);
+}
+
+body[data-page="credit"] .meta-pill--accent {
+  border-color: rgba(29, 78, 216, .35);
+  background: rgba(29, 78, 216, .12);
+}
+
+body[data-page="credit"] .col-resizing .col-grip2 {
+  background: rgba(85,110,230,.12);
+}
+
+body[data-page="credit"] #clientList .list-group-item {
+  cursor: pointer;
+}
+
+body[data-page="credit"] #clientList .list-group-item.active {
+  background: var(--credit-accent-soft);
+  border-color: rgba(29, 78, 216, .15);
+  color: var(--credit-ink);
+  border-left: 3px solid var(--credit-accent);
+}
+
+body[data-page="credit"] #clientList .list-group-item.active .text-white-50 {
+  color: var(--credit-muted) !important;
+}
+
+body[data-page="credit"] .credit-client-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+body[data-page="credit"] .credit-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid rgba(148, 163, 184, .6);
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  line-height: 1.4;
+  background: rgba(248, 250, 252, .6);
+}
+
+body[data-page="credit"] .credit-pill--danger {
+  border-color: rgba(220, 53, 69, .35);
+  background: rgba(220, 53, 69, .06);
+  color: #b02a37;
+}
+
+body[data-page="credit"] .credit-pill--warn {
+  border-color: rgba(255, 193, 7, .45);
+  background: rgba(255, 193, 7, .12);
+  color: #7a5d00;
+}
+
+body[data-page="credit"] #clientPanel .btn {
+  white-space: nowrap;
+}
+
+body[data-page="credit"] .credit-bom-qty {
+  max-width: 160px;
+}
+
+body[data-page="credit"] .table td,
+body[data-page="credit"] .table th {
+  font-size: 12px !important;
+  padding: .45rem .5rem;
+}
+
+body[data-page="credit"] .table thead th {
+  font-size: 11px !important;
+  text-transform: uppercase;
+  letter-spacing: .03em;
+  color: var(--credit-muted);
+  background: #f8fafc;
+}
+
+body[data-page="credit"] .table tbody tr:hover {
+  background: rgba(15, 23, 42, 0.03);
+}
+
+body[data-page="credit"] tr.row-overdue {
+  background: rgba(220, 53, 69, 0.06);
+}
+
+body[data-page="credit"] .status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 10px;
+  border: 1px solid var(--credit-border);
+  background: #fff;
+}
+body[data-page="credit"] .status-pill.status-active { color: #0f5132; background: rgba(25, 135, 84, .1); border-color: rgba(25, 135, 84, .35); }
+body[data-page="credit"] .status-pill.status-closed { color: #0c4a6e; background: rgba(13, 110, 253, .1); border-color: rgba(13, 110, 253, .35); }
+
+body[data-page="credit"] .reports-summary .card {
+  box-shadow: none;
+}
+
+body[data-page="credit"] .credit-progress-card {
+  box-shadow: none;
+}
+
+body[data-page="credit"] .credit-progress-track {
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  overflow: hidden;
+}
+
+body[data-page="credit"] .credit-progress-track-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #2563eb, #22c55e);
+  transition: width .25s ease;
+}
+
+body[data-page="credit"] .credit-progress-meta {
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--credit-muted);
+}
+
+body[data-page="credit"] .credit-report-block {
+  box-shadow: none;
+}
+
+@media (max-width: 900px) {
+  body[data-page="credit"] {
+    font-size: 13px;
+  }
+
+  body[data-page="credit"] .app-title {
+    font-size: 18px;
+  }
+
+  body[data-page="credit"] .card .card-body {
+    padding: 12px;
+  }
+
+  body[data-page="credit"] .credit-kpi-value {
+    font-size: 18px;
+  }
+
+  body[data-page="credit"] .credit-mini-value {
+    font-size: 15px;
+  }
+}

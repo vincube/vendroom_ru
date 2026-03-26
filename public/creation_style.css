@@ -1,0 +1,658 @@
+:root { 
+      --primary-color: #007bff; 
+      --primary-hover-color: #0056b3; 
+      --secondary-color: #6c757d; 
+      --secondary-hover-color: #5a6268;
+      --success-color: #28a745; 
+      --success-hover-color: #1e7e34; 
+      --danger-color: #dc3545; 
+      --danger-hover-color: #bd2130;
+      --warning-color: #ffc107; 
+      --warning-hover-color: #e0a800;
+      --info-color: #17a2b8; 
+      --info-hover-color: #117a8b;
+
+      --light-color: hsl(210, 20%, 98%); 
+      --dark-color: #333; 
+      --text-color: #333; 
+      --label-color: #555; 
+      --border-color: hsl(210, 15%, 85%); 
+      --input-bg-color: #fff; 
+      --surface-color: #fff; 
+
+      --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --border-radius: 0.25rem; 
+      --box-shadow: 0 0.25rem 0.5rem rgba(0,0,0,0.08); 
+    }
+    * { box-sizing: border-box; }
+    body { font-family: var(--font-family); background-color: var(--light-color); margin: 0; color: var(--text-color); font-size: 0.95rem; line-height: 1.55; }
+    .main-container { max-width: 1200px; margin: 0 auto; padding: 1.5rem 1rem; }
+    h1, h2 { font-size: 1.6em; margin-bottom: 0.5rem; color: var(--dark-color); text-align: center; font-weight: 600; }
+    h2 { font-size: 1.4em; margin-top: 1.5rem; }
+    .section-block { background: var(--surface-color); padding: 1.25rem; border-radius: var(--border-radius); box-shadow: var(--box-shadow); margin-bottom: 1.5rem; border: 1px solid var(--border-color); }
+    
+    .filters-row { display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-end;  }
+.filters-row .filter-cell { display: flex; flex-direction: column; flex-grow: 1; min-width: 250px; } 
+body[data-page="creation"] .card,
+body[data-page="creation"] .card-body{
+  overflow: visible !important;
+}
+.label, .filter-label { font-size: 0.88em; color: var(--label-color); font-weight: 500; margin-bottom: 0.25rem; display: block; } 
+    .input-group { position: relative; display: flex; align-items: center; width: 100%; }
+    input[type="text"], input[type="number"], input[type="password"], select, .dropdown-input { 
+      width: 100%; padding: 0.45rem 0.7rem; 
+      border: 1px solid var(--border-color); 
+      border-radius: var(--border-radius); 
+      background: var(--input-bg-color); 
+      font-size: 0.95em; 
+      transition: border-color 0.2s, box-shadow 0.2s; 
+      min-width: 0; outline: none; 
+    }
+    input[type="text"]:focus, input[type="number"]:focus, input[type="password"]:focus, select:focus, .dropdown-input:focus { 
+      border-color: var(--primary-color); 
+      box-shadow: 0 0 0 0.18rem rgba(0,123,255,0.25); 
+    }
+    input[readonly] { background-color: var(--light-color); cursor: default; } 
+    
+    .dropdown-btn { 
+      position: absolute; right: 1px; top: 1px; bottom: 1px; 
+      background: var(--light-color); 
+      border: none; border-left: 1px solid var(--border-color); 
+      border-radius: 0 var(--border-radius) var(--border-radius) 0; 
+      cursor: pointer; font-size: 1.1em; color: var(--secondary-color); 
+      width: 38px; 
+      z-index: 2; display: flex; align-items: center; justify-content: center; 
+      transition: background-color 0.2s, color 0.2s; 
+    }
+    .dropdown-clear-btn{
+      position: absolute; right: 40px; top: 1px; bottom: 1px;
+      background: var(--light-color);
+      border: none; border-left: 1px solid var(--border-color);
+      width: 34px;
+      display: none;
+      align-items: center; justify-content: center;
+      font-size: 1.05em;
+      color: var(--secondary-color);
+      cursor: pointer;
+      z-index: 2;
+      transition: background-color 0.2s, color 0.2s;
+    }
+    .dropdown-clear-btn.visible{ display:flex; }
+    .dropdown-clear-btn:hover{ color: var(--danger-color); background-color: rgba(220,53,69,0.08); }
+    .dropdown-clear-btn:focus{ outline: none; box-shadow: 0 0 0 0.18rem rgba(220,53,69,0.25); }
+    #machineSelectDropdownInput{ padding-right: 78px; }
+    
+    .dropdown-menu { 
+      position: absolute; top: calc(100% + 5px); 
+      left: 0; width: 100%; 
+      background: var(--surface-color); 
+      border: 1px solid var(--border-color); 
+      border-radius: var(--border-radius); 
+      box-shadow: var(--box-shadow); 
+      display: none; max-height: 400px; 
+      overflow-y: auto; z-index: 1001; font-size: 0.9em; 
+    }
+    .dropdown-item {
+      padding: 0.1rem 0.1rem;
+      border-bottom: 1px solid hsl(210, 10%, 95%);
+      cursor: pointer;
+      transition: background-color 0.15s;
+      word-break: break-word;
+      color: var(--text-color);
+    }
+    .dropdown-item:last-child { border-bottom: none; } 
+    .dropdown-item:hover { background-color: rgba(0,123,255,0.1); }
+    .dropdown-item.no-results, .dropdown-item.clear-selection { color: var(--secondary-color); font-style: italic; }
+    
+    .btn { 
+      padding: 0.5rem 0.9rem; 
+      border: 1px solid transparent; 
+      border-radius: var(--border-radius); 
+      cursor: pointer; font-size: 0.95em; 
+      font-weight: 500; color: #fff; 
+      transition: background-color 0.18s, transform 0.12s, box-shadow 0.18s; 
+      text-align: center; line-height: 1.5; white-space: nowrap; margin: 3px; 
+      box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,0.075); 
+    }
+    .btn:hover:not(:disabled) { box-shadow: 0 0.25rem 0.5rem rgba(0,0,0,0.1); transform: translateY(-1px); } 
+    .btn:active:not(:disabled) { transform: translateY(1px); box-shadow: 0 0.05rem 0.1rem rgba(0,0,0,0.1); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; box-shadow: none; } 
+
+    .btn-primary { background-color: var(--primary-color); border-color: var(--primary-color); } .btn-primary:hover:not(:disabled) { background-color: var(--primary-hover-color); border-color: var(--primary-hover-color); }
+    .btn-success { background-color: var(--success-color); border-color: var(--success-color); } .btn-success:hover:not(:disabled) { background-color: var(--success-hover-color); border-color: var(--success-hover-color); }
+    .btn-info { background-color: var(--info-color); border-color: var(--info-color); } .btn-info:hover:not(:disabled) { background-color: var(--info-hover-color); border-color: var(--info-hover-color);}
+    .btn-warning { background-color: var(--warning-color); border-color: var(--warning-color); color: var(--dark-color);} .btn-warning:hover:not(:disabled) { background-color: var(--warning-hover-color); border-color: var(--warning-hover-color);}
+    .btn-danger { background-color: var(--danger-color); border-color: var(--danger-color); } .btn-danger:hover:not(:disabled) { background-color: var(--danger-hover-color); border-color: var(--danger-hover-color);}
+    .btn-secondary { background-color: var(--secondary-color); border-color: var(--secondary-color); } .btn-secondary:hover:not(:disabled) { background-color: var(--secondary-hover-color); border-color: var(--secondary-hover-color);}
+    .btn-sm { padding: 0.3rem 0.6rem; font-size: 0.85em; } 
+
+    .action-buttons-row { display: flex; justify-content: center; gap: 0.8rem; margin: 1.5rem 0; flex-wrap: nowrap; overflow-x: auto; padding-bottom: 5px; } 
+    .btn.action-btn { flex-shrink: 0; min-width: auto; } 
+
+    #machineDisplayTable, #allProductsTable { 
+      width: 100%; border-collapse: collapse; margin-top: 1.2rem; font-size: 0.9em; 
+      background: var(--surface-color); 
+      border-radius: var(--border-radius); overflow: hidden; 
+      border: 1px solid var(--border-color); 
+    }
+    /* Floating inventory actions popover */
+    .inv-pop{position:fixed;z-index:2147483605;background: transparent !important;border: 0 !important;border-radius: 0 !important;box-shadow: none !important;padding: 0 !important;display:grid;gap: 0px;}
+    .inv-pop .btn{ width:100%; box-shadow: none !important; margin: 0; }
+    .inv-pop .btn + .btn{ margin-top: 6px; }
+
+    /* Backdrop for popover to make background look transparent/dimmed */
+    .inv-pop-backdrop{ position:fixed; inset:0; background: rgba(0,0,0,.20); z-index:2147483604; }
+
+    /* Mobile refinements */
+    @media (max-width: 900px){
+      /* Make popover actions smaller on mobile */
+      body[data-page="creation"] .inv-pop{padding: 0 !important;box-shadow: none !important;background: transparent !important;}
+      body[data-page="creation"] .inv-pop .btn{ font-size: 11px !important; padding: .2rem .4rem !important; border-radius: 6px !important; line-height: 1.1 !important; min-height: auto !important; box-shadow: none !important; }
+      .inv-pop-backdrop{ background: rgba(0,0,0,.25); }
+      /* Lift the footer buttons just below the table */
+      body[data-page="creation"] .form-footer{ margin-top: .5rem !important; position: static !important; }
+    }
+    #machineDisplayTable th, #machineDisplayTable td, 
+    #formMatrixProductsTable th, #formMatrixProductsTable td,
+    #allProductsTable th, #allProductsTable td { 
+      border: 1px solid var(--border-color); 
+      padding: 0.6rem 0.8rem; 
+      text-align: left; vertical-align: middle; 
+    }
+    
+    #machineDisplayTable thead th, #formMatrixProductsTable thead th, #allProductsTable thead th { 
+      background-color: hsl(210, 10%, 95%); 
+      font-weight: 600; white-space: nowrap; 
+      color: var(--label-color);
+    }
+    #machineDisplayTable td input[type="number"],
+    #formMatrixProductsTable input[type="number"] { 
+      L130: width: 80px; text-align: right; padding: 0.3rem; font-size: 0.95em; 
+      border: 1px solid hsl(210, 15%, 85%); border-radius: var(--border-radius);
+    }
+    #machineDisplayTable td.editable input[type="number"] { border-color: var(--primary-color); background-color: hsl(210, 80%, 97%); } 
+
+    .form-footer { 
+      margin-top: 1.5rem; padding-top: 1rem; 
+      border-top: 1px solid hsl(210, 10%, 90%); 
+      display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.8rem; 
+    }
+    
+    .status-message-bar { 
+      padding: 0.8rem 1.2rem; margin-bottom: 1rem; 
+      border: 1px solid transparent; border-radius: var(--border-radius); 
+      font-weight: 600; text-align: center; font-size: 0.95em; 
+      box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,0.05); 
+    }
+    .status-message-bar.hidden { display: none; } 
+    .status-message-bar.success { color: #155724; background-color: #d4edda; border-color: #c3e6cb; }
+    .status-message-bar.error { color: #721c24; background-color: #f8d7da; border-color: #f5c6cb; } 
+    .status-message-bar.info { color: #0c5460; background-color: #d1ecf1; border-color: #bee5eb; }
+    .status-message-bar.warning { color: #856404; background-color: #fff3cd; border-color: #ffeeba; }
+
+    .form-section { margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px dashed hsl(210, 10%, 90%); }
+    .form-section:last-child { border-bottom: none; }
+    .form-field small { display: none; /* Подписи под полями основной формы скрыты */ }
+    .form-grid {display: grid;grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));gap: 0.6rem;}
+    .form-field { margin-bottom: 0.8rem; /* Добавлен отступ для полей, когда они в столбец */ }
+
+
+    .modal { display: none; position: fixed; z-index: 1050; left: 0; top: 0; width: 100%; height: 100%; overflow: auto; background-color: rgba(0,0,0,0.6); }
+    .modal-content { background-color: var(--surface-color); margin: 8% auto; padding: 25px; border: none; width: 90%; max-width: 550px; border-radius: var(--border-radius); box-shadow: 0 0.5rem 1rem rgba(0,0,0,0.2); }
+    .modal-header { padding-bottom: 15px; border-bottom: 1px solid hsl(210, 10%, 90%); margin-bottom: 15px; } 
+    .modal-header h3 { font-size: 1.3em; color: var(--dark-color); }
+    .modal-body { padding: 15px 0; }
+    .modal-body .form-field small { display: block; /* В модальных окнах подсказки могут быть полезны */ }
+    .modal-footer { padding-top: 15px; border-top: 1px solid hsl(210, 10%, 90%); margin-top: 15px; text-align: right; }
+    .close-btn { color: #888; font-size: 30px; font-weight: bold; cursor: pointer; transition: color 0.2s; }
+    .close-btn:hover, .close-btn:focus { color: var(--danger-color); text-decoration: none; }
+
+    #formMachineTerminalDropdownMenu, #primaryTidDropdownMenu, #reserveTidDropdownMenu { 
+      position: absolute; top: calc(100% + 5px); 
+      left: 0; width: 100%; 
+      background: var(--surface-color); 
+      border: 1px solid var(--border-color); 
+      border-radius: var(--border-radius); 
+      box-shadow: var(--box-shadow); 
+      display: none; max-height: 180px; 
+      overflow-y: auto; z-index: 1001; font-size: 0.9em; 
+    }
+
+    /* Адаптивность */
+    @media (max-width: 992px) { 
+      .action-buttons-row { flex-wrap: wrap; justify-content: center; } 
+      .btn.action-btn { width: calc(50% - 0.8rem); margin-bottom: 0.8rem; } 
+      .btn.action-btn:last-child { margin-bottom: 0; }
+      .btn.action-btn:nth-child(odd):last-child { width: calc(50% - 0.8rem); } 
+    }
+    @media (max-width: 768px) { 
+      .filters-row .filter-cell { min-width: 100%; }
+      .form-grid { grid-template-columns: 1fr; /* Все поля в один столбец */ }
+      .form-footer .btn { width: calc(50% - 0.5rem); margin-bottom: 0.5rem; } 
+      .form-footer .btn:last-child { margin-bottom: 0;}
+    }
+    @media (max-width: 480px) { 
+      .form-footer .btn, .action-buttons-row .btn.action-btn { width: 100%; margin-bottom: 0.8rem; } 
+      .action-buttons-row { flex-direction: column; align-items: stretch; }
+      .action-buttons-row .btn.action-btn:last-child { margin-bottom: 0;}
+    }
+
+    /* Desktop inline status area under back button */
+    @media (min-width: 901px){
+      /* Make status container wrap to next line in header */
+      body[data-page="creation"] .app-header{ display:flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+      body[data-page="creation"] .app-header .pc-status-container{ flex: 1 1 100%; order: 3; margin-top: .25rem; }
+      .pc-status-container .alert{ margin: .25rem 0 0; }
+    }
+    @media (max-width: 900px){
+      .pc-status-container{ display: none !important; }
+    }
+
+
+    .input-group .dropdown-btn-sm {
+        position: absolute;
+        right: 1px;
+        top: 1px;
+        bottom: 1px;
+        background: var(--light-color);
+        border: none;
+        border-left: 1px solid var(--border-color);
+        border-radius: 0 var(--border-radius) var(--border-radius) 0;
+        cursor: pointer;
+        font-size: 0.9em;
+        color: var(--secondary-color);
+        width: 30px;
+        z-index: 2;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: background-color 0.2s, color 0.2s;
+    }
+/* Make dropdown arrows visible and unify style */
+.input-group .dropdown-btn,
+.input-group .dropdown-btn-sm {
+    position: absolute;
+    right: 1px;
+    top: 1px;
+    bottom: 1px;
+    width: 38px;
+    background: transparent;
+    border: none;
+    border-left: 1px solid var(--border-color);
+    border-radius: 0 var(--border-radius) var(--border-radius) 0;
+    cursor: pointer;
+    color: var(--secondary-color);
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    box-shadow: none;
+    transition: none; /* Remove transitions */
+}
+
+.input-group .dropdown-btn-sm {
+    width: 30px;
+}
+
+/* Remove hover effects from dropdown buttons */
+.input-group .dropdown-btn:hover,
+.input-group .dropdown-btn-sm:hover {
+    background-color: transparent;
+    color: var(--secondary-color);
+}
+
+/* Style the arrow */
+.input-group .dropdown-btn::after,
+.input-group .dropdown-btn-sm::after {
+    content: '';
+    display: inline-block;
+    margin: 0;
+    vertical-align: .255em;
+    border-top: .3em solid;
+    border-right: .3em solid transparent;
+    border-bottom: 0;
+    border-left: .3em solid transparent;
+}
+
+/* Style native select elements consistently */
+select {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23343a40' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right .75rem center;
+    background-size: 16px 12px;
+    padding-right: 2.5rem;
+}
+
+/* Remove hover effects from select */
+select:hover {
+    border-color: var(--border-color);
+}
+
+
+/* Allow dropdowns to escape table cells */
+#formMatrixProductsTable {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 1.2rem;
+  font-size: 0.9em;
+  background: var(--surface-color);
+  border-radius: var(--border-radius);
+  border: 1px solid var(--border-color);
+  overflow: visible;
+}
+
+/* Floating product dropdown styling for mobile usability */
+.product-row-dropdown {
+  position: fixed;
+  left: 0; top: 0;
+  max-height: 50vh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  z-index: 2000;
+  background: var(--surface-color);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius);
+  box-shadow: var(--box-shadow);
+  display: none;
+}
+
+.product-name-input-group { position: relative; }
+
+@media (max-width: 576px) {
+  .filters-row { gap: .5rem; }
+  .btn.action-btn { padding: .45rem .7rem; font-size: .95rem; }
+  #formMatrixProductsTable th, #formMatrixProductsTable td { padding: .5rem .6rem; }
+}
+
+
+/* Sticky footer actions on mobile for easier access */
+@media (max-width: 576px) {
+  .form-footer { position: static;
+    bottom: 0;
+    background: var(--surface-color);
+    padding-bottom: calc(env(safe-area-inset-bottom, 8px));
+    margin-bottom: 0;
+    box-shadow: 0 -4px 10px rgba(0,0,0,.05);
+    z-index: 1020;
+  }
+}
+
+
+/* --- MOBILE REWORK FOR CREATION FORMS --- */
+@media (max-width: 768px){
+  .filters-row, .form-row, .action-buttons-row { gap:.5rem; }
+  .form-field, .form-field .dropdown-wrapper, .form-field input, .form-field select { max-width:100%; width:100%; }
+  .form-footer { position: static; bottom: 0; background: var(--surface-color); z-index: 1020; }
+}
+
+
+/* CREATION MOBILE POLISH */
+@media (max-width: 768px){
+  .filters-row, .action-buttons-row { gap:.5rem; }
+  .filters-row .filter-cell, .action-buttons-row .btn { width:100%; max-width:100%; }
+  .form-footer { position: static; bottom: 0; background: var(--surface-color); z-index: 1020; }
+  input.form-control, select.form-select { font-size: 1rem; }
+}
+
+
+/* --- HARD OVERRIDE: no sticky footer anywhere; keep buttons under content --- */
+.form-footer { position: static !important; bottom: auto !important; box-shadow: none !important; margin-top: .75rem; }
+@media (max-width: 1200px) {
+  .form-footer { position: static !important; }
+  .table-responsive { margin-bottom: .75rem; }
+}
+
+/* Desktop: reduce gap between table and footer buttons on creation page */
+@media (min-width: 901px){
+  body[data-page="creation"] .table-responsive{
+    margin-bottom: .25rem !important;
+  }
+  body[data-page="creation"] #formMatrixProductsTable{
+    margin-bottom: .25rem !important;
+  }
+  body[data-page="creation"] .main-container{
+    padding-bottom: 300px !important; /* reserve scroll space below footer/buttons */
+  }
+  /* If a form-footer follows a form-section (Товары в Матрице), tighten spacing */
+  body[data-page="creation"] .form-section:has(+ .form-footer){
+    margin-bottom: .25rem !important;
+    padding-bottom: .25rem !important;
+    border-bottom: none !important;
+  }
+  body[data-page="creation"] .form-footer{
+    margin-top: .25rem !important;
+  }
+}
+
+/* Mobile: ensure footer buttons are in normal flow, not floating */
+@media (max-width: 900px){
+  .form-footer { position: static !important; z-index: auto !important; }
+  .form-footer .btn { position: static !important; }
+  }
+
+/* === Size split for dropdowns on creation.html === */
+/* Keep TERMINALS list large */
+#formMachineTerminalDropdownMenu{
+  font-size: 100% !important;
+}
+
+#machineSelectDropdownMenu{
+  max-height: none !important;
+  overflow-y: visible !important;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+
+/* Make PRODUCT list 2x smaller than terminals */
+.product-row-dropdown{
+  font-size: 50% !important;
+  line-height: 1.3;
+}
+.product-row-dropdown .dropdown-item{ font-size: inherit !important; }
+/* Professional compact style for inventory modals */
+.inv-modal{ max-width: 420px !important; padding: 16px 18px !important; border-radius: 12px !important; box-shadow: 0 12px 28px rgba(0,0,0,.18) !important; }
+.inv-modal .modal-header{ padding: 6px 0 10px; border-bottom: 1px solid hsl(210,10%,92%); }
+.inv-modal .modal-title{ font-size: 1rem; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+.inv-modal .modal-body.inv-form{ display: grid; gap: 6px; justify-items: start; }
+.inv-modal .form-label{ font-size: .9rem; margin-bottom: 2px; }
+.inv-modal .inv-input-narrow{ width: 120px; max-width: 60%; font-size: .95rem; padding: .25rem .5rem; height: 34px; }
+.inv-modal .inv-input-wide{ width: 100%; font-size: .95rem; padding: .28rem .5rem; height: 34px; }
+.inv-modal .modal-footer{ padding-top: 10px; margin-top: 10px; border-top: 1px solid hsl(210,10%,92%); }
+.inv-modal .btn-sm{ padding: .25rem .5rem; font-size: .875rem; border-radius: .4rem; }
+
+@media (max-width: 900px){
+  .inv-modal{ max-width: 360px !important; padding: 14px 14px !important; }
+  .inv-modal .inv-input-narrow{ width: 110px; font-size: .9rem; height: 32px; }
+  .inv-modal .inv-input-wide{ font-size: .9rem; height: 32px; }
+  .inv-modal .btn-sm{ font-size: .8rem; padding: .22rem .44rem; }
+}
+
+/* Apply professional styles to existing inventory modals without changing HTML */
+#replenishModal .modal-content,
+#adjustModal .modal-content{ max-width: 420px; padding: 16px 18px; border-radius: 12px; box-shadow: 0 12px 28px rgba(0,0,0,.18); }
+#replenishModal .modal-header, #adjustModal .modal-header{ padding: 6px 0 10px; border-bottom: 1px solid hsl(210,10%,92%); }
+#replenishModal .modal-body, #adjustModal .modal-body{ display: grid; gap: 6px; }
+#replenishModal .modal-footer, #adjustModal .modal-footer{ padding-top: 10px; margin-top: 10px; border-top: 1px solid hsl(210,10%,92%); }
+#replenishModal .modal-footer .btn, #adjustModal .modal-footer .btn{ padding: .25rem .5rem; font-size: .875rem; border-radius: .4rem; }
+#replenishQuantity{ width: 120px; max-width: 60%; font-size: .95rem; padding: .25rem .5rem; height: 34px; }
+#actualQuantity{ width: 120px; max-width: 60%; font-size: .95rem; padding: .25rem .5rem; height: 34px; }
+#adjustmentReason{ font-size: .95rem; padding: .28rem .5rem; height: 34px; }
+@media (max-width: 900px){
+  #replenishModal .modal-content, #adjustModal .modal-content{ max-width: 360px; padding: 14px; }
+  #replenishModal .modal-footer .btn, #adjustModal .modal-footer .btn{ font-size: .8rem; padding: .22rem .44rem; }
+  #replenishQuantity, #actualQuantity{ width: 110px; font-size: .9rem; height: 32px; }
+  #adjustmentReason{ font-size: .9rem; height: 32px; }
+}
+/* Inline replenish modal footer layout */
+.inv-inline{ display:flex; flex-wrap: nowrap; align-items:center; gap: 8px; justify-content: flex-end; }
+.inv-inline .form-control{ width: 120px; flex: 0 0 auto; }
+.inv-inline .btn{ flex: 0 0 auto; white-space: nowrap; }
+@media (max-width:900px){ .inv-inline{ gap: 6px; } .inv-inline .form-control{ width: 90px; } }
+
+/* Make the last actions column as narrow as the pencil icon */
+#machineDisplayTable td.text-end{ width: 1%; white-space: nowrap; padding-left: 6px; padding-right: 6px; }
+#machineDisplayTable thead th:last-child{ width: 1%; white-space: nowrap; }
+#machineDisplayTable .inv-edit-btn{ padding: 2px 4px !important; line-height: 1 !important; }
+#machineDisplayTable .inv-edit-btn i{ font-size: 14px; }
+@media (max-width:900px){ #machineDisplayTable td.text-end{ padding-left: 4px; padding-right: 4px; } }
+
+/* Hide empty body in replenish modal when we move input to footer */
+#replenishModal .modal-body:empty{ display:none; }
+/* Ensure replenish modal has enough width for single-line footer */
+/* Compact styles for the stock-in table */
+#stockInTable th,
+#stockInTable td {
+    padding: 0.1rem 0.3rem !important;
+    vertical-align: middle;
+}
+
+#stockInTable .form-control-sm,
+#stockInTable .select2-container .select2-selection--single {
+    padding: 0.1rem 0.2rem !important;
+    font-size: 0.8rem !important;
+    height: 28px !important; 
+}
+
+#stockInTable .select2-container .select2-selection--single .select2-selection__rendered {
+    line-height: 26px !important;
+}
+
+#stockInTable .select2-container .select2-selection--single .select2-selection__arrow {
+    height: 26px !important;
+}
+
+/* Smaller font for the dropdown on mobile */
+@media (max-width: 768px) {
+    .select2-results__option {
+        font-size: 0.8rem !important;
+    }
+}
+
+/* Hide the selection text in the stock-in table dropdown to prevent duplication */
+#stockInTable .select2-container--default .select2-selection--single .select2-selection__rendered {
+    color: transparent !important;
+}
+
+/* Styles for stockInTable to prevent horizontal scroll */
+#stockInTable {
+    table-layout: fixed;
+    width: 100%;
+}
+
+#stockInTable th,
+#stockInTable td {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+#stockInTable td:nth-child(1) { /* Наименование */
+    width: 35%;
+    white-space: normal;
+    word-break: break-word;
+}
+
+#stockInTable td:nth-child(2) { /* Кол-во */
+    width: 15%;
+}
+
+#stockInTable td:nth-child(3) { /* Себестоимость (за ед.) */
+    width: 20%;
+}
+
+#stockInTable td:nth-child(4) { /* Сумма */
+    width: 15%;
+}
+
+#stockInTable td:nth-child(5) { /* Комментарий */
+    width: 10%;
+    white-space: normal;
+    word-break: break-word;
+}
+
+#stockInTable td:nth-child(6) { /* Действие */
+    width: 5%;
+}
+
+#stockInTable .stock-qty-cell,
+#writeOffTable .stock-qty-cell {
+    width: 80px;
+    text-align: center;
+    white-space: nowrap;
+}
+
+    @media (max-width: 900px) {
+      body[data-page="creation"] #formMatrixProductsTable th,
+      body[data-page="creation"] #formMatrixProductsTable td{
+        display: table-cell !important;
+      }
+      body[data-page="creation"] #formMatrixProductsTable th:nth-child(2),
+      body[data-page="creation"] #formMatrixProductsTable td:nth-child(2){
+        width: auto !important;
+        min-width: 48px;
+        white-space: nowrap;
+      }
+    }
+/* Hide table until column widths applied */
+body[data-page="creation"] table.table-pending{ visibility:hidden; }
+.inv-action-popover {
+    display: none;
+    position: fixed; /* Use fixed to avoid issues with scrolling containers */
+    z-index: 1080; /* Higher than modals */
+    background-color: #fff;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    padding: 6px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.2);
+    width: fit-content;
+    max-width: 90vw;
+    transition: transform 0.15s ease, opacity 0.15s ease;
+    opacity: 0;
+    transform: translateY(-4px);
+}
+
+.inv-action-popover.show {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.inv-action-popover .popover-content,
+.inv-action-popover {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.inv-action-popover .popover-content button {
+    white-space: nowrap;
+    border-radius: 4px;
+    font-size: 0.85rem;
+}
+
+.inv-action-popover .popover-title {
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #6c757d;
+    margin-bottom: 2px;
+}
+
+@media (max-width: 576px) {
+    .inv-action-popover {
+        width: min(200px, 80vw);
+        padding: 4px;
+        border-radius: 6px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    }
+
+    .inv-action-popover .popover-content button {
+        font-size: 0.78rem;
+        padding: 6px 8px;
+    }
+}

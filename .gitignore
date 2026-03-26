@@ -1,0 +1,38 @@
+# Dependencies
+node_modules/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+npm-debug.log*
+yarn-error.log
+pids
+*.pid
+*.seed
+*.pid.lock
+
+# Build artifacts & reports
+lint.out
+lint2.out
+eslint.json
+
+# Credentials & Secrets
+service_account_key.json
+*.pem
+*.key
+*.conf
+
+# Other artifacts
+swaggernew.txt
+response_*.json
+
+# Local JSON ledgers (sensitive)
+data/credit-ledger.json
+
+# macOS
+.DS_Store*.sql
+*.sql

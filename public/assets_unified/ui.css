@@ -1,0 +1,20 @@
+:root{
+  --bg: #0b0f13;
+  --panel: #121821;
+  --muted: #1b2430;
+  --text: #e6eef7;
+  --text-dim: #a5b1c2;
+  --primary: #4ea1ff;
+  --primary-600: #2a7fe6;
+  --radius: 12px;
+  --border: 1px solid rgba(255,255,255,.08);
+}
+/* Toolbar + search (lightweight to avoid conflicts) */
+.unified-toolbar{ display:flex; gap:8px; align-items:center; margin:10px 0; flex-wrap:wrap }
+.unified-search{ position:relative; min-width:220px; flex:1 1 260px }
+.unified-search input{
+  width:100%; padding:8px 10px 8px 30px; border-radius: 10px;
+  border: var(--border); background:#0f151f; color:#e6eef7; outline:none;
+}
+.unified-search .ico{ position:absolute; left:8px; top:50%; transform:translateY(-50%); opacity:.6 }
+@media (max-width:680px){ .unified-search{min-width:100%} }

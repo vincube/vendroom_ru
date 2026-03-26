@@ -1,0 +1,23 @@
+/* Professional responsive table: desktop table + stacked mobile cards */
+
+.table-container { width: 100%; }
+.table-pro { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.table-pro th, .table-pro td { vertical-align: middle; }
+
+/* Mobile stacked mode */
+@media (max-width: 900px){
+  .pro-stacked .table-pro thead { display: none; }
+  .pro-stacked .table-pro tbody tr { display: block; background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; margin: 10px 0; box-shadow: 0 2px 8px rgba(0,0,0,.04); overflow: hidden; }
+  .pro-stacked .table-pro tbody tr.table-danger { border-color: #f8d7da; background: #fff; }
+  .pro-stacked .table-pro tbody tr.table-warning { border-color: #ffeeba; background: #fff; }
+  .pro-stacked .table-pro tbody tr.table-success { border-color: #d4edda; background: #fff; }
+  .pro-stacked .table-pro tbody td { display: grid; grid-template-columns: 42% 1fr; gap: 8px; padding: 10px 12px; border: none; border-bottom: 1px solid #f1f3f5; }
+  .pro-stacked .table-pro tbody td:last-child { border-bottom: none; }
+  .pro-stacked .table-pro tbody td::before { content: attr(data-label); color: #6b7280; font-weight: 600; font-size: .9rem; align-self: center; }
+}
+
+/* Leave space for bottom dock */
+@media (max-width: 900px){
+  body.with-bottom-dock .table-container { padding-bottom: 72px; }
+}
+

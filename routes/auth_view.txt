@@ -1,0 +1,46 @@
+const express = require('express');
+const router = express.Router();
+const fetch = require('node-fetch');
+
+const API_BASE_URL = process.env.API_BASE_URL || 'https://api.vendista.ru:99';
+
+// POST /api/token (preferred)
+router.post('/token', async (req, res) => {
+  try {
+    const { login, password } = req.body || {};
+    if (!login || !password) return res.status(400).json({ error: 'Ћогин и пароль об€зательны' });
+    const url = `${API_BASE_URL}/token?login=${encodeURIComponent(login)}&password=${encodeURIComponent(password)}`;
+    const r = await fetch(url);
+    const data = await r.json().catch(() => ({}));
+    return res.status(r.status).json(data);
+  } catch (e) {
+    console.error('POST /api/token', e);
+    return res.status(500).json({ error: '¬нутренн€€ ошибка сервера' });
+  }
+});
+
+// GET /api/token (compat)
+router.get('/token', async (req, res) => {
+  try {
+    const { login, password } = req.query || {};
+    if (!login || !password) return res.status(400).json({ error: 'Ћогин и пароль об€зательны' });
+    const url = `${API_BASE_URL}/token?login=${encodeURIComponent(login)}&password=${encodeURIComponent(password)}`;
+    const r = await fetch(url);
+    const data = await r.json().catch(() => ({}));
+    return res.status(r.status).json(data);
+  } catch (e) {
+    console.error('GET /api/token', e);
+    return res.status(500).json({ error: '¬нутренн€€ ошибка сервера' });
+  }
+});
+
+module.exports = router;
+
+// POST /api/auth/logout (stateless)
+// Front-end expects this to exist; clear auth cookies if any and return ok
+router.post('/auth/logout', async (_req, res) => {
+  try {
+    res.setHeader('Set-Cookie', 'token=; Max-Age=0; Path=/; SameSite=Lax');
+  } catch (_) {}
+  return res.json({ success: true });
+});

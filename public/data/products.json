@@ -1,0 +1,91 @@
+{
+  "software": [
+    {
+      "id": "start",
+      "title": "Старт",
+      "price": "0 ₽",
+      "period": "/мес",
+      "description": "Для начинающих операторов",
+      "isPopular": false,
+      "features": [
+        "До 3-х автоматов",
+        "Базовая аналитика",
+        "Мониторинг статуса 24/7",
+        "Телеграм-уведомления"
+      ],
+      "buttonText": "Начать бесплатно",
+      "buttonLink": "login.html",
+      "buttonStyle": "btn-outline-primary"
+    },
+    {
+      "id": "business",
+      "title": "Бизнес",
+      "price": "365 дней 0 ₽",
+      "period": "/автомат",
+      "description": "Полный функционал для роста",
+      "isPopular": true,
+      "features": [
+        "Безлимитное кол-во автоматов",
+        "Расширенная аналитика и ABC",
+        "Управление складом",
+        "API для интеграций",
+        "Приоритетная поддержка"
+      ],
+      "buttonText": "Подключить",
+      "buttonLink": "login.html",
+      "buttonStyle": "btn-primary"
+    }
+  ],
+  "hardware": [
+    {
+      "title": "Комплект \"ТойБокс-7\"",
+      "description": "Полностью готовое решение для установки в торговых центрах и магазинах. Мы собрали лучшую конфигурацию, чтобы вы начали зарабатывать сразу после установки.",
+      "price": "99 000 ₽",
+      "deliveryTime": "в течении 30 дней",
+      "image": "assets_unified/7_heads.jpg",
+      "features": [
+        { "text": "3 больших автомата", "icon": "bi-box-seam" },
+        { "text": "4 малых автомата", "icon": "bi-box" },
+        { "text": "Стойка с сейфом", "icon": "bi-layout-text-sidebar-reverse" },
+        { "text": "Терминал безналичной оплаты", "icon": "bi-credit-card" }
+      ],
+      "contactLink": "https://t.me/vendroom"
+    },
+    {
+      "title": "Комплект \"ТойБокс-7 (Неон) \"",
+      "description": "Полностью готовое решение для установки в торговых центрах и магазинах. Мы собрали лучшую конфигурацию, чтобы вы начали зарабатывать сразу после установки.",
+      "price": "104 000 ₽",
+      "deliveryTime": "в течении 30 дней",
+      "image": "assets_unified/7_neonY.jpg",
+      "features": [
+        { "text": "3 больших автомата", "icon": "bi-box-seam" },
+        { "text": "4 малых автомата", "icon": "bi-box" },
+        { "text": "Стойка с сейфом", "icon": "bi-layout-text-sidebar-reverse" },
+	{ "text": "Неоновая подсветка", "icon": "bi-lightbulb-fill" },
+        { "text": "Терминал безналичной оплаты", "icon": "bi-credit-card" }
+      ],
+      "contactLink": "https://t.me/vendroom"
+    },
+    {
+      "title": "Комплект \"ТойБокс 9 (Неон)\"",
+      "description": "Полностью готовое решение для установки в торговых центрах и магазинах. Мы собрали лучшую конфигурацию, чтобы вы начали зарабатывать сразу после установки.",
+      "price": "120 000 ₽",
+      "deliveryTime": "в течении 30 дней",
+      "image": "assets_unified/9_neonB.jpg",
+      "features": [
+        { "text": "3 больших автомата", "icon": "bi-box-seam" },
+        { "text": "4 малых автомата", "icon": "bi-box" },
+        { "text": "Стойка с сейфом", "icon": "bi-layout-text-sidebar-reverse" },
+        { "text": "Неоновая подсветка", "icon": "bi-lightbulb-fill" },
+        { "text": "Терминал безналичной оплаты", "icon": "bi-credit-card" }
+      ],
+      "contactLink": "https://t.me/vendroom"
+    }
+  ],
+  "customDev": {
+    "title": "Индивидуальная разработка",
+    "description": "Нужна специфическая интеграция или доработка под уникальные бизнес-процессы? Наша команда готова реализовать проект любой сложности.",
+    "buttonText": "Обсудить проект",
+    "link": "https://t.me/vendroom"
+  }
+}

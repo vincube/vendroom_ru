@@ -1,0 +1,124 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Создание/Редактирование - Отчёты Vendista</title>
+    <link rel="icon" type="image/jpeg" href="assets_unified/brand-favicon.jpg">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="creation_style.css">
+    <link rel="stylesheet" href="mobile-extras.css">
+    <link rel="stylesheet" href="fab.css">
+          <link rel="stylesheet" href="custom-styles.css">
+          <link rel="stylesheet" href="dashboard-premium.css">
+          <link rel="stylesheet" href="mobile-ux-overrides.css">  <link rel="stylesheet" href="bottom-dock.css">
+</head>
+<body class="app-gradient" data-page="creation">
+    <header class="app-header">
+        <h1 class="app-title">
+            <img src="assets_unified/brand-favicon1.jpg" alt="Logo" style="height: 40px; border-radius: 6px;">
+            Создание/Редактирование автоматов
+        </h1>
+        <a href="dashboard.html" class="btn btn-secondary"><i class="bi bi-arrow-left me-2"></i>Назад к отчётам</a>
+        <!-- Inline status container for desktop (messages below back button) -->
+        <div id="pcStatusContainer" class="pc-status-container" style="display:none;"></div>
+    </header>
+
+    <main class="main-container">
+        <div id="globalStatusMessage" class="alert status-message-bar hidden"></div>
+
+        <div class="card mb-4">
+            <div class="card-body">
+                <div class="filters-row row g-3 align-items-end" data-mobile-filter="exclude">
+                    <div class="filter-cell col-md-8">
+                        <label class="form-label" for="machineSelectDropdownInput">Выберите Автомат</label>
+                        <div class="input-group">
+                            <input type="text" id="machineSelectDropdownInput" class="form-control dropdown-input" placeholder="Поиск автомата..." autocomplete="off">
+                            <button type="button" id="machineSelectClearBtn" class="dropdown-clear-btn" aria-label="Очистить выбор автомата">&times;</button>
+                            <div id="machineSelectDropdownBtn" class="dropdown-btn" aria-expanded="false" aria-controls="machineSelectDropdownMenu"></div>
+                            <div id="machineSelectDropdownMenu" class="dropdown-menu"></div>
+                        </div>
+                    </div>
+                    <div class="filter-cell col-md-4">
+                        <div class="action-buttons-row btn-group w-100">
+                            <button id="viewSelectedMachineBtn" class="btn btn-primary action-btn">Поступление/Расходы</button>
+                            <button id="editSelectedMachineBtn" class="btn btn-warning action-btn" style="display:none;">Редактировать</button>
+                            <button id="createNewMachineBtn" class="btn btn-success action-btn">Создать</button>
+                            <button id="deleteSelectedMachineBtn" class="btn btn-danger action-btn" style="display:none;">Удалить</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div id="mainDisplayArea">
+            <p class="text-center text-muted">Выберите автомат для просмотра или нажмите "Создать".</p>
+        </div>
+    </main>
+
+  <div id="addNewProductModal" class="modal"><div class="modal-content"><div class="modal-header"><h3>Добавить Новый Товар</h3><span class="close-btn" id="closeNewProductModalBtn">&times;</span></div><div class="modal-body"><form id="newProductFormInternal"><div class="form-field"><label class="label" for="newProductNameModal">Наименование Товара*:</label><input type="text" id="newProductNameModal" required><small>Будет создан Ингредиент (measure:3), Рецепт (count:1) и Товар (subject_type:1).</small></div></form></div><div class="modal-footer"><button type="button" id="saveNewProductModalBtn" class="btn btn-success">Сохранить Товар</button><button type="button" id="cancelNewProductModalBtn" class="btn btn-secondary">Отмена</button></div></div></div>
+  <div id="selectExistingProductModal" class="modal"><div class="modal-content" style="max-width: 700px;"><div class="modal-header"><h3>Выбрать Существующий Товар</h3><span class="close-btn" id="closeSelectProductModalBtn">&times;</span></div><div class="modal-body"><input type="text" id="existingProductSearchInput" placeholder="Поиск..." style="margin-bottom: 10px; width: 100%;"><div id="existingProductListContainer" style="max-height: 300px; overflow-y: auto; border: 1px solid var(--border-color); padding: 5px;"><p>Загрузка...</p></div></div><div class="modal-footer"><button type="button" id="cancelSelectProductModalBtn" class="btn btn-secondary">Отмена</button></div></div></div>
+  <div id="editProductNameModal" class="modal"><div class="modal-content"><div class="modal-header"><h3>Редактировать Наименование Товара</h3><span class="close-btn" id="closeEditProductModalBtn">&times;</span></div><div class="modal-body"><form id="editProductFormInternal"><input type="hidden" id="editingProductIdModal"><div class="form-field"><label class="label" for="editProductNameModalInput">Новое наименование*:</label><input type="text" id="editProductNameModalInput" required></div></form></div><div class="modal-footer"><button type="button" id="saveEditedProductNameBtn" class="btn btn-success">Сохранить Имя</button><button type="button" id="cancelEditProductModalBtn" class="btn btn-secondary">Отмена</button></div></div></div>
+
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="machine-visibility.js?v=20260311-1"></script>
+  <script src="creation_utils.js"></script>
+  <script src="creation_script.js?v=20260326-8" defer></script>
+  <script src="mobile-filters.js" defer></script>
+  <script src="table-tools.js" defer></script>
+  <script src="mobile-ux.js" defer></script>
+
+    <!-- Floating Actions (mobile) -->
+    <script src="app-actions.js"></script>
+    <script src="desktop-scaler.js"></script>
+    
+  <script src="mobile-extras.js" defer></script>
+  <script src="bottom-dock.js" defer></script>
+  <script src="table-resizer.js" defer></script>
+  <script src="fab-controller.js" defer></script>
+  <script src="logout.js" defer></script>
+
+  <!-- Inventory actions (unified with inventory.html) -->
+  <div id="replenishModal" class="modal" style="display: none;">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Пополнить остаток: <span id="replenishProductName"></span></h5>
+        <button type="button" class="btn-close closeInvModalBtn"></button>
+      </div>
+      <div class="modal-body">
+        <label for="replenishQuantity">Количество для добавления:</label>
+        <input type="number" id="replenishQuantity" class="form-control" min="1">
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary closeInvModalBtn">Отмена</button>
+        <button type="button" id="saveReplenishBtn_cr" class="btn btn-success">Сохранить</button>
+      </div>
+    </div>
+  </div>
+  <div id="adjustModal" class="modal" style="display: none;">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Скорректировать остаток: <span id="adjustProductName"></span></h5>
+        <button type="button" class="btn-close closeInvModalBtn"></button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-3">
+          <label for="actualQuantity">Фактическое количество:</label>
+          <input type="number" id="actualQuantity" class="form-control" min="0">
+        </div>
+        <div class="mb-3">
+          <label for="adjustmentReason">Причина (необязательно):</label>
+          <input type="text" id="adjustmentReason" class="form-control" placeholder="Например, списание">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary closeInvModalBtn">Отмена</button>
+        <button type="button" id="saveAdjustBtn_cr" class="btn btn-primary">Сохранить</button>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

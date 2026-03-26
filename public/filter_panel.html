@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Фильтры</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css" />
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body { background-color: transparent !important; }
+    </style>
+</head>
+<body>
+    <div class="card filters-card mt-3">
+        <div class="card-header">Фильтры</div>
+        <div class="card-body">
+            <div class="controls" data-tab-id="inventory-log-pane">
+            <div class="row g-2 align-items-end">
+                <div class="col-md-3">
+                    <label for="machineFilter" class="form-label">Автомат</label>
+                    <select id="machineFilter" class="form-select"></select>
+                </div>
+                <div class="col-md-3">
+                    <label for="productFilter" class="form-label">Товар</label>
+                    <select id="productFilter" class="form-select"></select>
+                </div>
+                <div class="col-md-2">
+                    <label for="changeTypeFilter" class="form-label">Тип операции</label>
+                    <select id="changeTypeFilter" class="form-select">
+                        <option value="ALL">Все</option>
+                        <option value="SALE">Продажа</option>
+                        <option value="REPLENISHMENT">Пополнение</option>
+                        <option value="ADJUSTMENT">Корректировка</option>
+                        <option value="SWAP_IN">Смена (приход)</option>
+                        <option value="SWAP_OUT">Смена (уход)</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label for="dateFromFilter" class="form-label">Дата с</label>
+                    <input type="date" id="dateFromFilter" class="form-control">
+                </div>
+                <div class="col-md-2">
+                    <label for="dateToFilter" class="form-label">Дата по</label>
+                    <input type="date" id="dateToFilter" class="form-control">
+                </div>
+            </div>
+            <div class="row g-2 align-items-end mt-2">
+
+                <div class="col-auto">
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" id="summaryOnlyToggle">
+                        <label class="form-check-label" for="summaryOnlyToggle">Сводка</label>
+                    </div>
+                </div>
+                 <div class="col-auto">
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" id="byMachineToggle">
+                        <label class="form-check-label" for="byMachineToggle">По автоматам</label>
+                    </div>
+                </div>
+                <div class="col-auto">
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" id="errorsOnlyToggle">
+                        <label class="form-check-label" for="errorsOnlyToggle">Только с ошибками</label>
+                    </div>
+                </div>
+                <div class="col-auto" style="width: 150px;">
+                     <input type="number" id="quantityLteFilter" class="form-control form-control-sm" placeholder="Кол-во <=">
+                </div>
+                <div class="col-auto">
+                    <button id="generateReportBtn" class="btn btn-primary">Сформировать</button>
+                </div>
+            </div>
+            </div>
+        </div>
+    </div>
+    <div id="logDisplayArea" class="mt-4"></div>
+    <div id="logPagination" class="d-flex justify-content-center mt-3"></div>
+
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <script src="script.js"></script>
+    <script src="table-tools.js"></script>
+    <script src="ui-components.js"></script>
+    <script src="inventory_log.js"></script>
+</body>
+</html>

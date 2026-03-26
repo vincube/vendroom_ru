@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vendroom Web Terminal</title>
+  <link rel="stylesheet" href="/vendor/xterm/xterm.css">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg-top: #112133;
+      --bg-bottom: #071019;
+      --panel: rgba(10, 18, 28, 0.92);
+      --panel-border: rgba(121, 170, 255, 0.18);
+      --panel-strong: rgba(111, 171, 255, 0.28);
+      --text: #dce7f5;
+      --muted: #8ea2b8;
+      --accent: #61b0ff;
+      --accent-soft: rgba(97, 176, 255, 0.14);
+      --danger: #ff7a7a;
+      --ok: #5dd89d;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "SFMono-Regular", Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(97, 176, 255, 0.18), transparent 30%),
+        linear-gradient(180deg, var(--bg-top), var(--bg-bottom));
+    }
+
+    .shell-page {
+      min-height: 100vh;
+      display: grid;
+      grid-template-rows: auto auto 1fr auto;
+      gap: 12px;
+      padding: 14px;
+    }
+
+    .bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      border-radius: 16px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.24);
+    }
+
+    .title-block {
+      margin-right: auto;
+      display: grid;
+      gap: 4px;
+    }
+
+    .title {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #f4f8ff;
+    }
+
+    .subtitle {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 32px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--panel-border);
+      background: rgba(255, 255, 255, 0.02);
+      color: var(--muted);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .chip.ok {
+      color: var(--ok);
+      border-color: rgba(93, 216, 157, 0.28);
+      background: rgba(93, 216, 157, 0.08);
+    }
+
+    .chip.bad {
+      color: var(--danger);
+      border-color: rgba(255, 122, 122, 0.28);
+      background: rgba(255, 122, 122, 0.08);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    button {
+      appearance: none;
+      border: 1px solid var(--panel-border);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 10px 14px;
+      font: inherit;
+      font-size: 13px;
+      cursor: pointer;
+      transition: border-color .18s ease, background-color .18s ease, transform .18s ease;
+    }
+
+    button:hover {
+      border-color: var(--panel-strong);
+      background: rgba(255, 255, 255, 0.06);
+      transform: translateY(-1px);
+    }
+
+    button.primary {
+      border-color: rgba(97, 176, 255, 0.36);
+      background: var(--accent-soft);
+    }
+
+    button.danger {
+      border-color: rgba(255, 122, 122, 0.36);
+      background: rgba(255, 122, 122, 0.1);
+    }
+
+    button:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .terminal-frame {
+      position: relative;
+      overflow: hidden;
+      display: grid;
+      grid-template-rows: auto 1fr;
+      min-height: 420px;
+      background:
+        linear-gradient(180deg, rgba(7, 14, 22, 0.96), rgba(5, 11, 18, 0.98)),
+        repeating-linear-gradient(
+          180deg,
+          rgba(255, 255, 255, 0.015),
+          rgba(255, 255, 255, 0.015) 1px,
+          transparent 1px,
+          transparent 24px
+        );
+      border: 1px solid rgba(97, 176, 255, 0.18);
+      border-radius: 18px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.03);
+    }
+
+    .terminal-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-bottom: 1px solid rgba(97, 176, 255, 0.14);
+      background: rgba(255, 255, 255, 0.02);
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .terminal-head strong {
+      color: #eff6ff;
+      font-weight: 600;
+    }
+
+    .terminal-surface {
+      display: flex;
+      min-height: 0;
+      padding: 12px;
+    }
+
+    #terminalViewport {
+      flex: 1 1 auto;
+      width: 100%;
+      min-width: 0;
+      min-height: 0;
+    }
+
+    #terminalViewport .xterm {
+      height: 100%;
+    }
+
+    #terminalViewport .xterm-viewport {
+      overflow-y: auto !important;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+    }
+
+    .fallback-shell {
+      display: none;
+      height: 100%;
+      min-height: 360px;
+      grid-template-rows: 1fr auto;
+      gap: 10px;
+    }
+
+    .fallback-shell.active {
+      display: grid;
+    }
+
+    .fallback-log {
+      margin: 0;
+      padding: 12px;
+      overflow: auto;
+      border: 1px solid rgba(97, 176, 255, 0.14);
+      border-radius: 12px;
+      background: rgba(4, 10, 16, 0.86);
+      white-space: pre-wrap;
+      line-height: 1.35;
+      font: inherit;
+      color: var(--text);
+    }
+
+    .fallback-form {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+    }
+
+    .fallback-form input {
+      width: 100%;
+      min-width: 0;
+      border-radius: 12px;
+      border: 1px solid var(--panel-border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+      padding: 12px 14px;
+      font: inherit;
+    }
+
+    .status-line {
+      min-height: 18px;
+      padding: 0 4px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .quick-form {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      width: 100%;
+    }
+
+    .quick-form input {
+      width: 100%;
+      min-width: 0;
+      min-height: 44px;
+      border-radius: 12px;
+      border: 1px solid var(--panel-border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+      padding: 12px 14px;
+      font: inherit;
+    }
+
+    .quick-note {
+      width: 100%;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .kbd {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 24px;
+      padding: 2px 6px;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.04);
+      color: #eef4ff;
+    }
+
+    @media (max-width: 900px) {
+      .shell-page {
+        padding: 8px;
+      }
+
+      .terminal-frame {
+        min-height: calc(100vh - 250px);
+      }
+
+      .actions {
+        width: 100%;
+      }
+
+      .actions button {
+        flex: 1 1 calc(50% - 10px);
+      }
+
+      .fallback-form {
+        grid-template-columns: 1fr;
+      }
+
+      .quick-form {
+        grid-template-columns: 1fr;
+      }
+
+    }
+  </style>
+</head>
+<body>
+  <main class="shell-page">
+    <section class="bar">
+      <div class="title-block">
+        <div class="title">Vendroom Web Terminal</div>
+        <div class="subtitle">Полноценная shell-сессия в браузере для интерактивных CLI, включая `gemini` и `codex`.</div>
+      </div>
+      <span id="chipEnabled" class="chip">feature: checking</span>
+      <span id="chipSession" class="chip">session: -</span>
+      <span id="chipCwd" class="chip">cwd: -</span>
+    </section>
+
+    <section class="bar">
+      <div class="actions">
+        <button id="btnStartWorkspace" class="primary" type="button">Старт workspace</button>
+        <button id="btnStartRoot" class="primary" type="button">Старт из /</button>
+        <button id="btnCtrlC" type="button" disabled>Ctrl+C</button>
+        <button id="btnStop" class="danger" type="button" disabled>Стоп</button>
+        <button id="btnClear" type="button">Очистить экран</button>
+        <button id="btnOpenAgent" type="button">Открыть единый агент</button>
+      </div>
+    </section>
+
+    <section class="terminal-frame">
+      <div class="terminal-head">
+        <strong>Управление:</strong>
+        <span>кликните в окно терминала и печатайте напрямую</span>
+        <span class="kbd">Enter</span>
+        <span>выполнить</span>
+        <span class="kbd">Ctrl+C</span>
+        <span>прервать</span>
+      </div>
+      <div class="terminal-surface">
+        <div id="terminalViewport"></div>
+        <div id="fallbackShell" class="fallback-shell" aria-hidden="true">
+          <pre id="fallbackOutput" class="fallback-log"></pre>
+          <form id="fallbackForm" class="fallback-form">
+            <input id="fallbackInput" type="text" autocomplete="off" placeholder="Введите команду, например: pwd">
+            <button id="fallbackSend" type="submit">Выполнить</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <section class="bar">
+      <form id="quickForm" class="quick-form">
+        <input id="quickInput" type="text" autocomplete="off" placeholder="Быстрый ввод команды, например: ls -la">
+        <button id="quickRun" class="primary" type="submit">Выполнить</button>
+      </form>
+      <div class="quick-note">Команда отправляется в ту же активную сессию, что и ввод прямо в окно терминала.</div>
+    </section>
+
+    <div id="status" class="status-line"></div>
+  </main>
+
+  <script src="/vendor/xterm/xterm.js"></script>
+  <script src="/vendor/xterm-addon-fit/addon-fit.js"></script>
+  <script src="terminal.js?v=9"></script>
+</body>
+</html>

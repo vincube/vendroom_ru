@@ -1,0 +1,28 @@
+/* General mobile styles */
+body.is-mobile {
+    font-size: 0.8rem;
+}
+
+/* select2 styles */
+body.is-mobile .select2-container .select2-selection {
+    font-size: 0.5rem !important;
+}
+
+body.is-mobile .select2-dropdown {
+    font-size: 0.5rem !important;
+}
+
+/* General button styles */
+body.is-mobile .btn {
+    font-size: 0.5rem !important;
+    padding: 6px 8px !important;
+    height: auto !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+}
+
+/* Table styles */
+body.is-mobile #packetFormContainer table,
+body.is-mobile #allMachinesReportContainer table {
+    font-size: 0.5rem !important;
+}

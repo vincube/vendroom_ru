@@ -1,0 +1,217 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -816,
+        960
+      ],
+      "id": "eecb967a-e771-4084-ad91-be1c7645a61c",
+      "name": "When chat message received",
+      "webhookId": "588892bb-3f46-4092-b484-40edeb1fa48d"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        192,
+        928
+      ],
+      "id": "eea253b5-20fa-40c1-8afc-3d00ceeb0ed7",
+      "name": "No Operation"
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $input.item.json.body || $input.item.json || {};\n\n// Получаем текущую дату для контекста агента\nconst today = new Date().toISOString().split('T')[0];\n\nreturn {\n  json: {\n    chatInput: body.chatInput || 'какая прибыль за октябрь 2025 года?' || '',\n    // Токен из документации или входящего запроса\n    token: body.token || 'fe38f8470367451f81228617',\n    sessionId: body.ownerId || 'default',\n    today: today\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -544,
+        928
+      ],
+      "id": "f763bac2-2b67-4855-bdb6-ada5ff3b7596",
+      "name": "Set Context"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.chatInput }}",
+        "options": {
+          "systemMessage": "={{ \"Ты — финансовый аналитик Vendroom. Сегодня " + $json.today + ".\n\nТвоя задача — анализировать данные вендинговой сети через API.\n\nДОСТУПНЫЕ РЕСУРСЫ (resource) для инструмента fetchData:\n1. 'sales' — общая выручка и список транзакций. (Используй для: \"какая выручка\", \"список продаж\").\n2. 'sales-products' — ТОП товаров по выручке. (Используй для: \"что лучше продавалось\", \"топ товаров\").\n3. 'sales-machines' — ТОП автоматов/адресов. (Используй для: \"какой автомат самый прибыльный\").\n4. 'profitability' — Чистая прибыль (выручка - себестоимость - расходы). (Используй для: \"какая прибыль\", \"маржа\").\n5. 'warehouse-value' — Текущая стоимость склада (остатки * себестоимость).\n6. 'inventory' — Текущие остатки в автоматах. (Используй для: \"сколько товара осталось\", \"инвентаризация\").\n7. 'expenses' — Расходы (аренда, обслуживание и т.д.).\n8. 'load-summary' — Что загружали в автоматы (история загрузок).\n9. 'return-summary' — Что возвращали/списывали из автоматов.\n\nПРАВИЛА ИСПОЛЬЗОВАНИЯ ИНСТРУМЕНТА:\n- Формат запроса JSON: { \"resource\": \"...\", \"dateFrom\": \"YYYY-MM-DD\", \"dateTo\": \"YYYY-MM-DD\" }.\n- Дополнительные поля JSON (если нужно): \n  - \"search\": \"текст\" (для фильтрации по названию товара или автомата).\n  - \"limit\": число (по умолчанию 10, ставь 20 если просят подробный список).\n\nРАБОТА С ДАТАМИ:\n- \"Октябрь 2025\" -> dateFrom: 2025-10-01, dateTo: 2025-11-01.\n- \"Сентябрь 2025\" -> dateFrom: 2025-09-01, dateTo: 2025-10-01.\n- \"Вчера\"/\"Сегодня\" -> вычисляй даты от " + $json.today + ".\n\nФОРМАТ ОТВЕТА:\n1. Сначала вызови инструмент.\n2. На основе JSON ответа дай краткое резюме (Суммы уже в РУБЛЯХ, ничего делить не надо. Топ-3 позиции, если уместно).\n3. Если данных нет, так и скажи: \"За этот период данных не найдено\".\n4. Не выдумывай цифры. Используй поля metrics (summary) из ответа.\" }}
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        -208,
+        928
+      ],
+      "id": "581bad29-2090-4234-aa1d-88a943c7709b",
+      "name": "Vendroom Analyst"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-flash-latest",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -320,
+        1136
+      ],
+      "id": "3408d7b1-66b2-439a-8463-77bf896a3560",
+      "name": "Google Gemini",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "3VFGmJV11oGvEE1H",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        -128,
+        1168
+      ],
+      "id": "4a86f68b-8e90-4c78-aff6-ad899cd3d41f",
+      "name": "Memory"
+    },
+    {
+      "parameters": {
+        "name": "fetchData",
+        "description": "Fetch data from Vendroom API. Input: JSON string with keys: resource (required), dateFrom, dateTo, search (optional), limit (optional).",
+        "jsCode": "let args = {};\n\n// Парсинг аргументов от AI агента\ntry {\n  if (typeof query === 'string' && query.trim().length > 0) {\n    args = JSON.parse(query);\n  } else if (typeof query === 'object') {\n    args = query;\n  }\n} catch (e) {\n  return JSON.stringify({ error: \"Invalid JSON query\" });\n}\n\n// Определяем ресурс\nlet resource = (args.resource || 'sales').toString().toLowerCase();\n\n// Маппинг синонимов, если агент ошибется\nif (resource === 'revenue') resource = 'sales';\nif (resource === 'profit') resource = 'profitability';\nif (resource === 'stock') resource = 'inventory';\n\n// Токен\nconst token = args.token || ($input.item.json && $input.item.json.token) || 'fe38f8470367451f81228617';\n\n// Базовые URL (обычно host.docker.internal для доступа из контейнера n8n к хосту)\nconst baseDataUrl = 'http://host.docker.internal:3002/api/data';\nconst baseAgentUrl = 'http://host.docker.internal:3002/api/agent';\n\nlet url = '';\nlet method = 'GET';\nlet body = {};\nlet qs = [];\n\n// Обработка profitability (POST запрос с JSON body)\nif (resource === 'profitability') {\n  url = `${baseAgentUrl}/profitability`;\n  method = 'POST';\n  body = {\n    token: token,\n    dateFrom: args.dateFrom,\n    dateTo: args.dateTo,\n    ownerId: 28689 // Fallback если токен не сработает в старом контроллере\n  };\n} else {\n  // GET запросы для остальных ресурсов\n  method = 'GET';\n  url = `${baseDataUrl}/${resource}`;
+  \n  if (token) qs.push(`token=${encodeURIComponent(token)}`);\n  if (args.dateFrom) qs.push(`DateFrom=${encodeURIComponent(args.dateFrom)}`);\n  if (args.dateTo) qs.push(`DateTo=${encodeURIComponent(args.dateTo)}`);\n  if (args.search) qs.push(`search=${encodeURIComponent(args.search)}`);\n  if (args.limit) qs.push(`limit=${args.limit}`);\n  if (args.perPage) qs.push(`perPage=${args.perPage}`);\n  else if (['sales-products', 'sales-machines', 'expenses'].includes(resource)) qs.push('perPage=20');\n  \n  // Для инвентаризации конкретного автомата\n  if (resource === 'inventory' && args.search) {\n     // Агент может передать search вместо machineName\n     qs.push(`machineName=${encodeURIComponent(args.search)}`);\n  }\n  \n  if (qs.length) url += `?${qs.join('&')}`;
+}
+\n\ntry {\n  const response = await this.helpers.httpRequest({
+    method,
+    url,
+    json: true,
+    body: method === 'POST' ? body : undefined
+  });\n\n  let data = response || {};\n\n  // Оптимизация ответа для LLM\n  const result = {\n    resource: resource,\n    metrics: data.metrics || data.summary || {}, 
+    expenses: data.expenses,
+    items: []
+  };
+
+  // Обработка списка items (без деления на 100)\n  if (data.items && Array.isArray(data.items)) {\n    const limitItems = args.limit || 10;
+    result.items = data.items.slice(0, limitItems).map(item => {\n       return {\n         name: item.name || item.product_name || item.address || item.description,
+         qty: item.count || item.quantity || item.quantity_change,
+         amount: item.revenue || item.amount || item.value || item.total_revenue,
+         price: item.price || item.cost_price_per_item,
+         cost: item.cost || item.total_cost
+       };
+    });
+    
+    if (data.items.length > limitItems) {
+      result.note = `Shown top ${limitItems} items out of ${data.items.length}`;
+    }
+  }
+  
+  if (resource === 'warehouse-value') {
+     return JSON.stringify(data);
+  }
+
+  return JSON.stringify(result);
+} catch (error) {\n  return JSON.stringify({ 
+    error: "API Error", 
+    details: error.message || String(error), 
+    url: url 
+  });
+}" 
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolCode",
+      "typeVersion": 1,
+      "position": [
+        32,
+        1136
+      ],
+      "id": "cdf950a6-f82d-4f8e-80d1-f72ec410819a",
+      "name": "Tool: fetchData2"
+    }
+  ],
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Set Context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Context": {
+      "main": [
+        [
+          {
+            "node": "Vendroom Analyst",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Vendroom Analyst": {
+      "main": [
+        [
+          {
+            "node": "No Operation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Vendroom Analyst",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "Vendroom Analyst",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tool: fetchData2": {
+      "ai_tool": [
+        [
+          {
+            "node": "Vendroom Analyst",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "f978398097cd1de2a14c70ae53b635799b46f5d0c1d4a886e2d83e7001aa5fc9"
+  }
+}

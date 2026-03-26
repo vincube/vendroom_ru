@@ -1,0 +1,699 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Настройки — Vendista</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="dashboard-premium.css">
+  <link rel="stylesheet" href="mobile-extras.css">
+  <link rel="stylesheet" href="mobile-ux-overrides.css">
+  <link rel="stylesheet" href="bottom-dock.css">
+</head>
+<body data-page="settings" class="bg-light">
+  <div class="container py-3">
+    <div class="d-flex align-items-center mb-3">
+      <a href="dashboard.html" class="btn btn-outline-secondary me-2">&larr;</a>
+      <h4 class="m-0">Настройки интерфейса</h4>
+    </div>
+
+    <div class="card mb-3">
+      <div class="card-body">
+        <h6 class="card-title">Масштабы</h6>
+        <div class="mb-2">
+          <label class="form-label">Шрифт таблиц: <span id="val-table"></span></label>
+          <input type="range" min="0.55" max="1.8" step="0.05" id="rng-table" class="form-range">
+        </div>
+        <div class="mb-2">
+          <label class="form-label">Шрифт интерфейса: <span id="val-ui"></span></label>
+          <input type="range" min="0.8" max="3.0" step="0.05" id="rng-ui" class="form-range">
+        </div>
+        <div class="mb-2">
+          <label class="form-label">Шрифт всплывающих панелей: <span id="val-modal"></span></label>
+          <input type="range" min="0.2" max="3.0" step="0.05" id="rng-modal" class="form-range">
+        </div>
+        <div class="mt-3 d-flex flex-wrap gap-2">
+          <input type="file" id="ui-config-file" accept="application/json" hidden>
+          <button type="button" class="btn btn-outline-secondary" id="btn-ui-export">Экспорт</button>
+          <button type="button" class="btn btn-outline-secondary" id="btn-ui-import">Импорт</button>
+          <button type="button" class="btn btn-outline-danger" id="btn-ui-reset">Сброс</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card mb-3">
+      <div class="card-body">
+        <h6 class="card-title">Плотность и компоновка</h6>
+        <div class="form-check form-switch mb-2">
+          <input class="form-check-input" type="checkbox" id="sw-compact-hard">
+          <label class="form-check-label" for="sw-compact-hard">Суперплотный режим (compact-hard)</label>
+        </div>
+        <div class="form-check form-switch mb-2">
+          <input class="form-check-input" type="checkbox" id="sw-filters-2cols" checked>
+          <label class="form-check-label" for="sw-filters-2cols">Фильтры в 2 колонки (≥ 380px)</label>
+        </div>
+        <div class="form-text">На очень узких экранах блоки будут в одну колонку.</div>
+      </div>
+    </div>
+
+    <div class="card mb-3">
+      <div class="card-body">
+        <h6 class="card-title">Таблицы</h6>
+        <div class="form-check form-switch mb-2">
+          <input class="form-check-input" type="checkbox" id="sw-col-resize">
+          <label class="form-check-label" for="sw-col-resize">Перетаскивание столбцов</label>
+        </div>
+        <small class="text-muted">Дублирует переключатель в форме «Масштаб». Работают синхронно.</small>
+      </div>
+    </div>
+
+    <div class="card mb-3">
+      <div class="card-body">
+        <h6 class="card-title">Навигация</h6>
+        <div class="form-check form-switch mb-2">
+          <input class="form-check-input" type="checkbox" id="sw-bottom-dock" checked>
+          <label class="form-check-label" for="sw-bottom-dock">Нижняя док-навигация</label>
+        </div>
+        <div class="form-check form-switch mb-2">
+          <input class="form-check-input" type="checkbox" id="sw-bottom-dock-desktop" checked>
+          <label class="form-check-label" for="sw-bottom-dock-desktop">Нижняя док-навигация (ПК)</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="card mb-3" id="telegram-settings">
+      <div class="card-body">
+        <h6 class="card-title">Доступ из Telegram</h6>
+        <p class="text-muted small mb-3">
+          Позволяет управлять агентом напрямую из Telegram без входа в кабинет. Связка действует только для вашего пользователя.
+        </p>
+        <div class="mb-3">
+          <div class="fw-semibold">Статус: <span id="tg-status" class="text-secondary">—</span></div>
+          <small class="text-muted" id="tg-status-hint"></small>
+        </div>
+        <div class="mb-3" id="tg-code-box" style="display:none;">
+          <label class="form-label fw-semibold">Код подтверждения</label>
+          <div class="input-group">
+            <input type="text" id="tg-code-value" class="form-control" readonly>
+            <button class="btn btn-outline-secondary" id="tg-copy-code">Копировать</button>
+          </div>
+          <small class="text-muted">Отправьте команду <code>/link &lt;код&gt;</code> в боте @iivendroombot.</small>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+          <button class="btn btn-outline-primary" id="tg-generate">Сгенерировать код</button>
+          <button class="btn btn-outline-danger" id="tg-unlink">Отключить доступ</button>
+          <button class="btn btn-outline-secondary" id="tg-refresh">Обновить статус</button>
+        </div>
+        <div class="small text-muted mt-2" id="tg-message"></div>
+      </div>
+    </div>
+
+    <div class="card mb-3">
+      <div class="card-body">
+        <h6 class="card-title">Колонки таблиц</h6>
+        <ul class="list-group">
+          <li class="list-group-item d-flex justify-content-between align-items-center">
+            <div>
+              <div class="fw-semibold">Регулировка ширины столбцов</div>
+              <small class="text-muted">По умолчанию для всех страниц</small>
+            </div>
+            <select id="sel-col-drag-default" class="form-select" style="max-width: 160px;">
+              <option value="0">Выкл</option>
+              <option value="1">Вкл</option>
+            </select>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card mb-3" id="machine-visibility-settings">
+      <div class="card-body">
+        <h6 class="card-title">Список автоматов и субпользователи</h6>
+        <p class="text-muted small mb-3">
+          Ограничение применяется к спискам автоматов в формах. Поле <code>Терминал*</code> в создании не затрагивается.
+        </p>
+
+        <div class="row g-3 align-items-end mb-3">
+          <div class="col-md-4">
+            <label for="mv-scope-select" class="form-label">Настройка для</label>
+            <select id="mv-scope-select" class="form-select">
+              <option value="0">Вся организация</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <div class="form-check form-switch mt-md-4 pt-md-2">
+              <input class="form-check-input" type="checkbox" id="mv-enabled-switch">
+              <label class="form-check-label" for="mv-enabled-switch">Показывать автоматы только из списка</label>
+            </div>
+          </div>
+          <div class="col-md-4 d-flex gap-2 flex-wrap">
+            <button type="button" class="btn btn-outline-primary" id="mv-open-modal">Список автоматов</button>
+            <button type="button" class="btn btn-primary" id="mv-save-switch">Сохранить режим</button>
+          </div>
+        </div>
+
+        <div id="mv-status" class="small text-muted mb-3">Загрузка настроек...</div>
+
+        <hr>
+
+        <h6 class="card-subtitle mb-3 text-muted">Добавить нового пользователя</h6>
+        <form id="member-create-form" class="row g-3">
+          <div class="col-md-3">
+            <label for="member-login" class="form-label">Логин</label>
+            <input type="text" id="member-login" class="form-control" placeholder="operator1" required>
+          </div>
+          <div class="col-md-3">
+            <label for="member-password" class="form-label">Пароль</label>
+            <input type="password" id="member-password" class="form-control" required>
+          </div>
+          <div class="col-md-3">
+            <label for="member-display-name" class="form-label">Имя</label>
+            <input type="text" id="member-display-name" class="form-control" placeholder="Оператор 1">
+          </div>
+          <div class="col-md-2 d-flex align-items-end">
+            <div class="form-check form-switch mb-2">
+              <input class="form-check-input" type="checkbox" id="member-is-admin">
+              <label class="form-check-label" for="member-is-admin">Админ</label>
+            </div>
+          </div>
+          <div class="col-md-1 d-flex align-items-end">
+            <button type="submit" class="btn btn-success w-100" id="member-create-btn">Создать</button>
+          </div>
+        </form>
+        <div id="member-create-status" class="small text-muted mt-2"></div>
+
+        <div class="mt-4">
+          <h6 class="card-subtitle mb-2 text-muted">Созданные пользователи</h6>
+          <div id="member-list" class="list-group">
+            <div class="list-group-item text-muted">Список пуст.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card mb-3">
+      <div class="card-body">
+        <h6 class="card-title text-danger">Сервисные операции</h6>
+        <p class="card-text text-muted">Единоразовые операции для обслуживания системы. Используйте с осторожностью.</p>
+        <button id="initAllInventoryBtn" class="btn btn-danger">Заполнить базу по всем автоматам (один раз)</button>
+        <div class="input-group mt-3">
+            <input type="date" id="initialLoadDate" class="form-control">
+            <button id="runInitialLoadBtn" class="btn btn-warning">Инициализировать загрузки</button>
+        </div>
+        <small class="form-text text-muted">Рассчитает и запишет все загрузки в автоматы задним числом.</small>
+        <div id="initStatus" class="mt-2"></div>
+      </div>
+    </div>
+
+    <div class="d-grid gap-2">
+      <button class="btn btn-primary" id="btn-save">Сохранить</button>
+      <button class="btn btn-outline-secondary" id="btn-reset">Сбросить по умолчанию</button>
+    </div>
+  </div>
+
+  <div class="modal fade" id="machineVisibilityModal" tabindex="-1" aria-labelledby="machineVisibilityModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <div>
+            <h5 class="modal-title" id="machineVisibilityModalLabel">Список автоматов</h5>
+            <div class="small text-muted" id="mv-modal-scope-label">Вся организация</div>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Закрыть"></button>
+        </div>
+        <div class="modal-body">
+          <div class="row g-3 align-items-end mb-3">
+            <div class="col-md-4">
+              <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" id="mv-modal-enabled-switch">
+                <label class="form-check-label" for="mv-modal-enabled-switch">Показывать автоматы только из списка</label>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <input type="text" id="mv-search" class="form-control" placeholder="Поиск по автомату, адресу, терминалу">
+            </div>
+            <div class="col-md-4 d-flex gap-2 flex-wrap justify-content-md-end">
+              <button type="button" class="btn btn-outline-secondary" id="mv-refresh">Загрузить все из Vendista</button>
+              <button type="button" class="btn btn-outline-secondary" id="mv-select-all">Выделить все</button>
+              <button type="button" class="btn btn-outline-secondary" id="mv-clear-all">Снять все</button>
+            </div>
+          </div>
+          <div id="mv-modal-status" class="small text-muted mb-3"></div>
+          <div class="table-responsive">
+            <table class="table table-sm table-bordered align-middle">
+              <thead>
+                <tr>
+                  <th style="width: 90px;">Отображать</th>
+                  <th>Автомат</th>
+                  <th>Адрес</th>
+                  <th style="width: 140px;">Терминал</th>
+                </tr>
+              </thead>
+              <tbody id="mv-table-body">
+                <tr><td colspan="4" class="text-muted text-center">Загрузка...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Закрыть</button>
+          <button type="button" class="btn btn-primary" id="mv-save-list">Сохранить</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  (function(){
+    function uid(){ try{ return localStorage.getItem('user_id'); }catch(_){ return null; } }
+    function kU(k){ var u=uid(); return u? (k+':u'+u) : k; }
+    function get(k, def){ try{ var v = localStorage.getItem(kU(k)); if (v===null||v===undefined) v=localStorage.getItem(k); return (v===null)?def:v; }catch(e){ return def; } }
+    function set(k, v){ try{ localStorage.setItem(kU(k), v); localStorage.setItem(k, v); }catch(e){} }
+    function del(k){ try{ localStorage.removeItem(k); }catch(e){} }
+
+    function getAuthPayload(){
+      try{
+        const userId = localStorage.getItem('user_id');
+        const ownerId = localStorage.getItem('owner_id');
+        const token = localStorage.getItem('token');
+        if (!userId || !ownerId || !token) return null;
+        return { userId: parseInt(userId,10), ownerId: parseInt(ownerId,10), token };
+      }catch(_){ return null; }
+    }
+
+    function initTelegramSection(){
+      const card = document.getElementById('telegram-settings');
+      if (!card) return;
+      const els = {
+        status: document.getElementById('tg-status'),
+        hint: document.getElementById('tg-status-hint'),
+        msg: document.getElementById('tg-message'),
+        codeBox: document.getElementById('tg-code-box'),
+        codeValue: document.getElementById('tg-code-value'),
+        btnGenerate: document.getElementById('tg-generate'),
+        btnUnlink: document.getElementById('tg-unlink'),
+        btnRefresh: document.getElementById('tg-refresh'),
+        btnCopy: document.getElementById('tg-copy-code')
+      };
+
+      const auth = getAuthPayload();
+      if (!auth) {
+        els.status.textContent = 'Недоступно (нет авторизации)';
+        els.hint.textContent = 'Войдите в кабинет, чтобы управлять Telegram-доступом.';
+        [els.btnGenerate, els.btnUnlink, els.btnRefresh, els.btnCopy].forEach(btn => { if (btn) btn.disabled = true; });
+        return;
+      }
+
+      async function callTelegram(path, extra = {}) {
+        const res = await fetch(`/api/telegram/${path}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ...auth, ...extra })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || 'Запрос отклонён');
+        return data;
+      }
+
+      async function refreshStatus(msg) {
+        if (msg) els.msg.textContent = msg;
+        els.codeBox.style.display = 'none';
+        try{
+          const data = await callTelegram('link/status');
+          const status = data.status || {};
+          if (status.telegramId) {
+            els.status.textContent = `Привязан (ID ${status.telegramId})`;
+            els.hint.textContent = status.telegramLinkedAt ? `Связка обновлена ${new Date(status.telegramLinkedAt).toLocaleString('ru-RU')}` : '';
+          } else {
+            els.status.textContent = 'Не привязан';
+            els.hint.textContent = 'Сгенерируйте код и отправьте его в Telegram-боте.';
+          }
+          if (status.pendingCode) {
+            els.codeValue.value = status.pendingCode;
+            els.codeBox.style.display = 'block';
+          }
+        }catch(e){
+          els.msg.textContent = `Ошибка статуса: ${e.message}`;
+        }
+      }
+
+      els.btnGenerate?.addEventListener('click', async () => {
+        els.msg.textContent = 'Генерация кода...';
+        els.btnGenerate.disabled = true;
+        try{
+          const data = await callTelegram('link/request');
+          els.codeValue.value = data.linkCode;
+          els.codeBox.style.display = 'block';
+          els.msg.innerHTML = 'Отправьте команду <code>/link ' + data.linkCode + '</code> в боте @iivendroombot (действует 10 минут).';
+        }catch(e){
+          els.msg.textContent = `Не удалось сгенерировать код: ${e.message}`;
+        }finally{
+          els.btnGenerate.disabled = false;
+        }
+      });
+
+      els.btnUnlink?.addEventListener('click', async () => {
+        if (!confirm('Отключить доступ Telegram?')) return;
+        try{
+          await callTelegram('link/unlink');
+          refreshStatus('Telegram-доступ отключён.');
+        }catch(e){
+          els.msg.textContent = `Ошибка отключения: ${e.message}`;
+        }
+      });
+
+      els.btnRefresh?.addEventListener('click', () => refreshStatus());
+
+      els.btnCopy?.addEventListener('click', () => {
+        if (!els.codeValue.value) return;
+        navigator.clipboard.writeText(`/link ${els.codeValue.value}`)
+          .then(() => { els.msg.textContent = 'Код скопирован'; })
+          .catch(() => { els.msg.textContent = 'Не удалось скопировать код'; });
+      });
+
+      refreshStatus();
+    }
+
+    function init(){
+      var ui   = get('uiScale', '0.95');
+      // prefer unified tableScale; fallback to legacy tableFontScale
+      var tb   = get('tableScale', get('tableFontScale','0.9'));
+      var md   = get('modalFontScale', '0.9');
+      var hard = get('compactHard', '0');
+      var dock = get('showBottomDock', '1');
+      var dockD = get('showBottomDockDesktop', '1');
+      var f2c  = get('filtersTwoCols', '1');
+      var colDef = get('colDragDefault', '0');
+      // Read actual column-resize enabled flag used по всему приложению
+      var colEnabled = (function(){ try{ var v=localStorage.getItem('colResizeEnabled'); if(v===null){ localStorage.setItem('colResizeEnabled','0'); return false; } return v!=='0'; }catch(_){ return false; } })();
+
+      document.getElementById('rng-ui').value = ui;
+      document.getElementById('rng-table').value = tb;
+      document.getElementById('rng-modal').value = md;
+      document.getElementById('val-ui').textContent = ui;
+      document.getElementById('val-table').textContent = tb;
+      document.getElementById('val-modal').textContent = md;
+
+      // Remove legacy "Колонки таблиц" select-block if present (заменено на флажок)
+      try{ var rmEl = document.getElementById('sel-col-drag-default'); if (rmEl){ var card = rmEl.closest('.card'); if (card) card.remove(); } }catch(_){ }
+      try{ var selCol = document.getElementById('sel-col-drag-default'); if (selCol) selCol.value = (colDef==='1' || colDef==='true') ? '1' : '0'; }catch(_){ }
+
+      // Initialize duplicate toggle for column resize
+      try{ var sw = document.getElementById('sw-col-resize'); if (sw){ sw.checked = !!colEnabled; } }catch(_){ }
+
+      document.getElementById('sw-compact-hard').checked = (hard==='1' || hard==='true');
+      document.getElementById('sw-bottom-dock').checked = (dock==='1' || dock==='true');
+      document.getElementById('sw-bottom-dock-desktop').checked = (dockD==='1' || dockD==='true');
+      document.getElementById('sw-filters-2cols').checked = (f2c==='1' || f2c==='true');
+
+      ['rng-ui','rng-table','rng-modal'].forEach(function(id){
+        document.getElementById(id).addEventListener('input', function(){
+          document.getElementById('val-ui').textContent   = document.getElementById('rng-ui').value;
+          document.getElementById('val-table').textContent= document.getElementById('rng-table').value;
+          document.getElementById('val-modal').textContent= document.getElementById('rng-modal').value;
+        });
+      });
+
+      document.getElementById('btn-save').addEventListener('click', function(){
+         set('uiScale', document.getElementById('rng-ui').value);
+         set('tableScale', document.getElementById('rng-table').value);
+        set('tableFontScale', document.getElementById('rng-table').value);
+        set('modalFontScale', document.getElementById('rng-modal').value);
+      try{ var selCol2 = document.getElementById('sel-col-drag-default'); if (selCol2) set('colDragDefault', selCol2.value); }catch(_){ }
+      try{ var sw2=document.getElementById('sw-col-resize'); if (sw2){ localStorage.setItem('colResizeEnabled', sw2.checked ? '1' : '0'); } }catch(_){ }
+        set('compactHard', document.getElementById('sw-compact-hard').checked ? '1':'0');
+        set('showBottomDock', document.getElementById('sw-bottom-dock').checked ? '1':'0');
+        set('showBottomDockDesktop', document.getElementById('sw-bottom-dock-desktop').checked ? '1':'0');
+        set('filtersTwoCols', document.getElementById('sw-filters-2cols').checked ? '1':'0');
+        alert('Сохранено. Обнови страницы для применения.');
+        location.href = 'dashboard.html';
+      });
+
+      document.getElementById('btn-reset').addEventListener('click', function(){
+         ['uiScale','tableScale','tableFontScale','modalFontScale','compactHard','showBottomDock','showBottomDockDesktop','filtersTwoCols','colDragDefault','colResizeEnabled'].forEach(function(k){ try{ localStorage.removeItem(k); localStorage.removeItem(kU(k)); }catch(_){ } });
+        alert('Сброшено. Задай параметры заново.');
+        location.reload();
+      });
+
+      // Live-sync: when user toggles in settings, update scale sheet toggle if открыт
+      try{
+        var swT = document.getElementById('sw-col-resize');
+        if (swT){
+          swT.addEventListener('change', function(){
+            try{ localStorage.setItem('colResizeEnabled', swT.checked ? '1' : '0'); }catch(_){ }
+            try{
+              // sync scale sheet checkbox if present
+              var chk = document.querySelector('.scale-sheet .colres-toggle');
+              var state = document.querySelector('.scale-sheet .row-colres .state');
+              if (chk){ chk.checked = !!swT.checked; }
+              if (state){ state.textContent = swT.checked ? 'Вкл' : 'Выкл'; }
+              document.body.classList.toggle('colres-off', !swT.checked);
+            }catch(_){ }
+            try{ if (window.TableResizer && window.TableResizer.applyAll) window.TableResizer.applyAll(); }catch(_){ }
+          });
+        }
+      }catch(_){ }
+
+      // ====== Экспорт / Импорт / Сброс (дубликат логики панели «Масштаб») ======
+      try{
+        function __userId(){ try{ return localStorage.getItem('user_id'); }catch(_){ return null; } }
+        function __userKey(base){ try{ var u=__userId(); return u? (base+':u'+u) : base; }catch(_){ return base; } }
+
+        function collectCfg(){
+          var cfg={scales:{},colWidths:{},colPct:{},colResizeEnabled:null};
+          try{
+            cfg.scales.uiScale = localStorage.getItem(__userKey('uiScale')) || localStorage.getItem('uiScale') || '';
+            cfg.scales.tableScale = localStorage.getItem(__userKey('tableScale')) || localStorage.getItem('tableScale') || '';
+            cfg.scales.modalFontScale = localStorage.getItem(__userKey('modalFontScale')) || localStorage.getItem('modalFontScale') || '';
+            cfg.scales.modalScale = localStorage.getItem(__userKey('modalScale')) || localStorage.getItem('modalScale') || '';
+            var en = localStorage.getItem('colResizeEnabled'); if (en!=null) cfg.colResizeEnabled = en;
+          }catch(_){ }
+          try{
+            for (var i=0; i<localStorage.length; i++){
+              var k = localStorage.key(i);
+              if (!k) continue;
+              if (k.indexOf('cw:')===0){ try{ cfg.colWidths[k] = JSON.parse(localStorage.getItem(k)||'null'); }catch(_){ } }
+              if (k.indexOf('colPct:')===0){ try{ cfg.colPct[k] = JSON.parse(localStorage.getItem(k)||'null'); }catch(_){ } }
+            }
+          }catch(_){ }
+          return cfg;
+        }
+
+        function applyUiCfg(cfg){
+          if(!cfg || typeof cfg !== 'object') return;
+          try{
+            if (cfg.scales){
+              if (cfg.scales.uiScale){ localStorage.setItem(__userKey('uiScale'), cfg.scales.uiScale); localStorage.setItem('uiScale', cfg.scales.uiScale); }
+              if (cfg.scales.tableScale){ localStorage.setItem(__userKey('tableScale'), cfg.scales.tableScale); localStorage.setItem('tableScale', cfg.scales.tableScale); }
+              if (cfg.scales.modalFontScale){ localStorage.setItem(__userKey('modalFontScale'), cfg.scales.modalFontScale); localStorage.setItem('modalFontScale', cfg.scales.modalFontScale); }
+              if (cfg.scales.modalScale){ localStorage.setItem(__userKey('modalScale'), cfg.scales.modalScale); localStorage.setItem('modalScale', cfg.scales.modalScale); }
+            }
+            if (cfg.colResizeEnabled!=null) localStorage.setItem('colResizeEnabled', String(cfg.colResizeEnabled));
+          }catch(_){ }
+          try{
+            if (cfg.colWidths){ Object.keys(cfg.colWidths).forEach(function(k){ try{ localStorage.setItem(k, JSON.stringify(cfg.colWidths[k])); }catch(_){ } }); }
+            if (cfg.colPct){
+              var u = __userId();
+              Object.keys(cfg.colPct).forEach(function(k){
+                try{
+                  var rest = k.replace(/^colPct:(?:u[^:]*:)?/, '');
+                  var k2 = 'colPct' + (u?(':u'+u):'') + ':' + rest;
+                  localStorage.setItem(k2, JSON.stringify(cfg.colPct[k]));
+                }catch(_){ }
+              });
+            }
+          }catch(_){ }
+          try{
+            if (window.applyScales) window.applyScales();
+            if (window.applyAll) window.applyAll();
+            if (window.TableResizer && window.TableResizer.applyAll) window.TableResizer.applyAll();
+          }catch(_){ }
+          try{
+            var swT2 = document.getElementById('sw-col-resize');
+            if (swT2){ var v = localStorage.getItem('colResizeEnabled'); swT2.checked = (v!=null && v!=='0'); }
+          }catch(_){ }
+        }
+        try{ window.__applyUiCfg = applyUiCfg; }catch(_){ }
+
+        var btnExport = document.getElementById('btn-ui-export');
+        var btnImport = document.getElementById('btn-ui-import');
+        var btnReset  = document.getElementById('btn-ui-reset');
+        var fileIn    = document.getElementById('ui-config-file');
+
+        if (btnExport){
+          btnExport.addEventListener('click', function(){
+            try{
+              var cfg = collectCfg();
+              var blob = new Blob([JSON.stringify(cfg, null, 2)], {type:'application/json'});
+              var a = document.createElement('a');
+              a.href = URL.createObjectURL(blob);
+              a.download = 'vendroom-ui-config.json';
+              document.body.appendChild(a);
+              a.click();
+              setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1200);
+            }catch(e){ alert('Не удалось экспортировать: '+e); }
+          });
+        }
+        if (btnImport && fileIn){
+          btnImport.addEventListener('click', function(){ fileIn.click(); });
+          fileIn.addEventListener('change', function(){
+            var f = fileIn.files && fileIn.files[0];
+            if (!f) return;
+            var fr = new FileReader();
+            fr.onload = function(){
+              try{
+                var cfg = JSON.parse(String(fr.result||'{}'));
+                applyUiCfg(cfg);
+                alert('Импорт успешно применён');
+              }catch(e){ alert('Некорректный файл: '+e); }
+            };
+            try{ fr.readAsText(f,'utf-8'); }catch(_){ fr.readAsText(f); }
+            fileIn.value = '';
+          });
+        }
+        if (btnReset){
+          btnReset.addEventListener('click', async function(){
+            try{
+              // Очистить масштабы и ширины
+              ['uiScale','tableScale','modalFontScale','modalScale'].forEach(function(k){ try{ localStorage.removeItem(k); localStorage.removeItem(__userKey(k)); }catch(_){ } });
+              try{
+                var keys=[];
+                for (var i=0;i<localStorage.length;i++){
+                  var k=localStorage.key(i);
+                  if (k && (k.indexOf('cw:')===0 || k.indexOf('colPct:')===0)) keys.push(k);
+                }
+                keys.forEach(function(k){ localStorage.removeItem(k); });
+              }catch(_){ }
+              // Загрузить дефолтный конфиг
+              let cfg=null;
+              try{
+                let r = await fetch('/api/ui/defaults', { headers:{'Accept':'application/json'} });
+                if (!r.ok) throw new Error('api not ok');
+                cfg = await r.json();
+              }catch(_){
+                let r2 = await fetch('/vendroom-ui-config.json', { headers:{'Accept':'application/json'} });
+                if (!r2.ok) throw new Error('fallback not ok');
+                cfg = await r2.json();
+              }
+              applyUiCfg(cfg);
+              alert('Сброс выполнен. Применены значения по умолчанию.');
+            }catch(e){ alert('Ошибка сброса: '+e); }
+          });
+        }
+      }catch(_){ }
+      initTelegramSection();
+    }
+    if (document.readyState==='loading') document.addEventListener('DOMContentLoaded', init);
+    else init();
+  })();
+  </script>
+  <script>
+document.addEventListener('DOMContentLoaded', () => {
+    // Button 1
+    const initBtn = document.getElementById('initAllInventoryBtn');
+    const initStatus = document.getElementById('initStatus');
+
+    // Button 2
+    const initialLoadBtn = document.getElementById('runInitialLoadBtn');
+    const initialLoadDate = document.getElementById('initialLoadDate');
+
+    async function apiCall(endpoint, params) {
+        const token = localStorage.getItem('token');
+        if (!token) throw new Error('Token not found');
+        const response = await fetch(`/api/${endpoint}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ ...params, token })
+        });
+        if (!response.ok) {
+            const err = await response.json().catch(() => ({ error: 'Request failed' }));
+            throw new Error(err.error);
+        }
+        return response.json();
+    }
+
+    // Handler for Button 1
+    if (initBtn) {
+        initBtn.addEventListener('click', async () => {
+            if (!confirm('Вы уверены, что хотите запустить полную инициализацию остатков по всем автоматам? Это необратимая операция, которая может занять несколько минут.')) {
+                return;
+            }
+
+            initBtn.disabled = true;
+            initBtn.textContent = 'Инициализация...';
+            initStatus.innerHTML = '<div class="alert alert-info">Запущена полная инициализация остатков. Не закрывайте страницу, это может занять несколько минут...</div>';
+
+            try {
+                const payload = {
+                    token: localStorage.getItem('token'),
+                    ownerId: parseInt(localStorage.getItem('owner_id'), 10),
+                    userId: parseInt(localStorage.getItem('user_id'), 10)
+                };
+                
+                const result = await apiCall('inventory/init-all', payload);
+                if (!result.success) throw new Error(result.error);
+                
+                initStatus.innerHTML = `<div class="alert alert-success">Инициализация завершена. Обработано: ${result.processedCount}. Ошибок: ${result.errorCount}.</div>`;
+
+            } catch (error) {
+                console.error("Init-all error:", error);
+                initStatus.innerHTML = `<div class="alert alert-danger">Ошибка инициализации: ${error.message}</div>`;
+            } finally {
+                initBtn.disabled = false;
+                initBtn.textContent = 'Заполнить базу по всем автоматам (один раз)';
+            }
+        });
+    }
+
+    // Handler for Button 2
+    if (initialLoadBtn) {
+        initialLoadBtn.addEventListener('click', async () => {
+            const operationDate = initialLoadDate.value;
+            if (!operationDate) {
+                alert('Пожалуйста, выберите дату для операции инициализации.');
+                return;
+            }
+
+            if (!confirm(`Вы уверены, что хотите запустить инициализацию загрузок для ВСЕХ автоматов на дату ${operationDate}? Это создаст большое количество записей в журнале склада и не может быть отменено.`)) {
+                return;
+            }
+
+            initialLoadBtn.disabled = true;
+            initialLoadBtn.textContent = 'Выполнение...';
+            initStatus.innerHTML = '<div class="alert alert-info">Выполняется инициализация загрузок...</div>';
+
+            try {
+                const ownerId = localStorage.getItem('owner_id');
+                const userId = localStorage.getItem('user_id');
+                const result = await apiCall('warehouse/initialize-machine-loads', {
+                    ownerId: parseInt(ownerId, 10),
+                    userId: parseInt(userId, 10),
+                    operationDate: operationDate
+                });
+
+                if (result.success) {
+                    initStatus.innerHTML = `<div class="alert alert-success">Инициализация завершена. Обработано машин: ${result.data.machinesProcessed}. Создано записей о загрузке: ${result.data.totalLoadRecordsCreated}.</div>`;
+                } else {
+                    throw new Error(result.error || 'Неизвестная ошибка сервера.');
+                }
+            } catch (error) {
+                initStatus.innerHTML = `<div class="alert alert-danger">Ошибка инициализации: ${error.message}</div>`;
+                console.error('Initial load error:', error);
+            } finally {
+                initialLoadBtn.disabled = false;
+                initialLoadBtn.textContent = 'Инициализировать загрузки';
+            }
+        });
+    }
+});
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="machine-visibility.js?v=20260311-3"></script>
+  <script src="settings-access.js?v=20260311-4"></script>
+  <script src="bottom-dock.js"></script>
+  <script src="/mobile-extras.js"></script>
+  <script src="fab-controller.js"></script>
+</body>
+</html>

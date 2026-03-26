@@ -1,0 +1,46 @@
+{
+  "name": "vendista-unified-app",
+  "version": "1.0.0",
+  "description": "Unified web UI + API proxy for Vendista",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js",
+    "test": "node --test",
+    "test:agent:regression": "node tests/agent_regression_runner.js",
+    "test:agent:regression:dynamic": "node tests/build_regression_from_logs.js --owner 28689 --limit 60 --out /tmp/reg_prompts_owner28689.json && AGENT_TEST_EXTRA_PROMPTS=/tmp/reg_prompts_owner28689.json node tests/agent_regression_runner.js",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "migrate:create": "node-pg-migrate create",
+    "migrate:up": "node-pg-migrate up",
+    "migrate:down": "node-pg-migrate down"
+  },
+  "keywords": [
+    "vendista",
+    "dashboard",
+    "api"
+  ],
+  "author": "",
+  "license": "ISC",
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "compression": "^1.7.4",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.2",
+    "express-rate-limit": "^6.7.0",
+    "helmet": "^7.0.0",
+    "node-fetch": "^2.7.0",
+    "pg": "^8.11.3",
+    "pino": "^9.3.2",
+    "prom-client": "^15.1.3"
+  },
+  "devDependencies": {
+    "eslint": "^9.9.0",
+    "eslint-config-prettier": "^9.1.0",
+    "node-pg-migrate": "^8.0.3",
+    "prettier": "^3.3.3"
+  }
+}

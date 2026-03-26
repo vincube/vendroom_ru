@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Vendroom — Экосистема вендингового бизнеса</title>
+    <meta name="description" content="Полная автоматизация, телеметрия и аналитика для вашего вендингового бизнеса.">
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/jpeg" href="assets_unified/brand-favicon.jpg">
+    
+    <!-- Fonts & Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    
+    <!-- Custom Modern Styles -->
+    <link rel="stylesheet" href="css/modern-theme.css">
+</head>
+<body data-page="index">
+
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg sticky-top">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">
+                <i class="bi bi-box-seam-fill me-2"></i>Vendroom
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto align-items-center">
+                    <li class="nav-item"><a class="nav-link" href="index.html">Главная</a></li>
+                    <li class="nav-item"><a class="nav-link" href="products.html">Решения и Цены</a></li>
+                    <li class="nav-item"><a class="nav-link" href="gallery.html">Галерея</a></li>
+                    <li class="nav-item ms-lg-3">
+                        <a href="login.html" class="btn btn-primary" id="loginBtn">Войти в кабинет</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-6">
+                    <h1 class="hero-title">Будущее вашего вендинга уже здесь</h1>
+                    <p class="hero-subtitle">
+                        Управляйте сетью автоматов с любого устройства. Мощная аналитика, контроль остатков и полная прозрачность бизнеса в одной системе.
+                    </p>
+                    <div class="d-flex gap-3">
+                        <a href="products.html" class="btn btn-primary btn-lg">Выбрать решение</a>
+                        <a href="#features" class="btn btn-outline-secondary btn-lg">Узнать больше</a>
+                    </div>
+                </div>
+                <div class="col-lg-6 mt-5 mt-lg-0 text-center">
+                    <!-- Hero Image Wrapper with Shadow -->
+                    <div class="position-relative">
+                        <img src="assets_unified/hero-11-31.jpg" alt="Vendroom Dashboard" class="img-fluid rounded-4 shadow-lg" style="transform: perspective(1000px) rotateY(-5deg);">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats / Trust (Optional Placeholder) -->
+    <section class="py-4 border-bottom bg-white">
+        <div class="container">
+            <div class="row text-center text-muted opacity-75">
+                <div class="col-md-3 col-6 mb-3 mb-md-0">
+                    <i class="bi bi-graph-up-arrow fs-4 d-block mb-1"></i>
+                    <small class="fw-bold">Рост выручки</small>
+                </div>
+                <div class="col-md-3 col-6 mb-3 mb-md-0">
+                    <i class="bi bi-shield-check fs-4 d-block mb-1"></i>
+                    <small class="fw-bold">Безопасность данных</small>
+                </div>
+                <div class="col-md-3 col-6">
+                    <i class="bi bi-phone fs-4 d-block mb-1"></i>
+                    <small class="fw-bold">Мобильный контроль</small>
+                </div>
+                <div class="col-md-3 col-6">
+                    <i class="bi bi-clock-history fs-4 d-block mb-1"></i>
+                    <small class="fw-bold">24/7 Мониторинг</small>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Grid -->
+    <section id="features" class="py-5 bg-light">
+        <div class="container py-5">
+            <div class="text-center mb-5">
+                <span class="badge bg-primary bg-opacity-10 text-primary mb-2 px-3 py-2 rounded-pill">Возможности</span>
+                <h2 class="fw-bold">Почему выбирают Vendroom?</h2>
+                <p class="text-muted">Инструменты, созданные профессионалами для профессионалов</p>
+            </div>
+            
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="feature-card">
+                        <div class="feature-icon-box">
+                            <i class="bi bi-bar-chart-fill"></i>
+                        </div>
+                        <h4>Глубокая аналитика</h4>
+                        <p class="text-muted">
+                            Детальные отчеты по продажам, динамика выручки и ABC-анализ ассортимента. Принимайте решения на основе цифр.
+                        </p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="feature-card">
+                        <div class="feature-icon-box">
+                            <i class="bi bi-cpu-fill"></i>
+                        </div>
+                        <h4>Управление оборудованием</h4>
+                        <p class="text-muted">
+                            Мониторинг статуса автоматов в реальном времени. Уведомления об ошибках и простое изменение настроек удаленно.
+                        </p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="feature-card">
+                        <div class="feature-icon-box">
+                            <i class="bi bi-shield-lock-fill"></i>
+                        </div>
+                        <h4>Безопасность и контроль</h4>
+                        <p class="text-muted">
+                            Защищенные каналы связи, разграничение прав доступа для сотрудников и защита от несанкционированного доступа.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Hardware Showcase (Reimagined "Promo") -->
+    <section class="py-5 bg-white overflow-hidden">
+        <div class="container py-5">
+            <div class="row align-items-center g-5">
+                <div class="col-lg-6 order-lg-2">
+                     <div class="ratio ratio-16x9 rounded-4 shadow-lg overflow-hidden">
+                        <iframe
+                          src="https://rutube.ru/play/embed/296cc37f1ee91d783fa617f0bd0f3a94"
+                          title="Видео: модернизированная вендинговая установка"
+                          allow="autoplay; fullscreen; picture-in-picture; clipboard-write"
+                          allowfullscreen
+                        ></iframe>
+                      </div>
+                </div>
+                <div class="col-lg-6 order-lg-1">
+                    <span class="text-primary fw-bold text-uppercase tracking-wider">Готовое решение</span>
+                    <h2 class="display-6 fw-bold mt-2 mb-4">Вендинговая станция "Под ключ"</h2>
+                    <p class="lead text-muted mb-4">
+                        Не просто софт, а полностью интегрированное решение для быстрого старта. Уникальный комплект оборудования с предустановленной системой Vendroom.
+                    </p>
+                    <ul class="list-unstyled mb-4">
+                        <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Комплекс из 7 автоматов</li>
+                        <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Единый платежный терминал</li>
+                        <li class="mb-2"><i class="bi bi-check-circle-fill text-success me-2"></i>Усиленная стойка</li>
+                    </ul>
+                    <a href="products.html" class="btn btn-outline-primary">Посмотреть комплектацию</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="py-5 bg-primary text-white text-center">
+        <div class="container py-4">
+            <h2 class="fw-bold mb-3">Готовы автоматизировать свой бизнес?</h2>
+            <p class="lead mb-4 opacity-75">Присоединяйтесь к платформе Vendroom и начните экономить время и деньги уже сегодня.</p>
+            <a href="login.html" class="btn btn-light btn-lg px-5 fw-bold text-primary">Начать работу</a>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="text-white-50">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-lg-4">
+                    <h5 class="text-white mb-3">Vendroom</h5>
+                    <p class="small">Современная платформа для управления вендинговым бизнесом. Технологии, которые работают на вас.</p>
+                </div>
+                <div class="col-lg-2 col-6">
+                    <h6 class="text-white mb-3">Компания</h6>
+                    <ul class="list-unstyled">
+                        <li><a href="index.html" class="footer-link">Главная</a></li>
+                        <li><a href="#features" class="footer-link">О нас</a></li>
+                        <li><a href="products.html" class="footer-link">Продукты</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-2 col-6">
+                    <h6 class="text-white mb-3">Ресурсы</h6>
+                    <ul class="list-unstyled">
+                        <li><a href="gallery.html" class="footer-link">Галерея</a></li>
+                        <li><a href="#" class="footer-link">Документация</a></li>
+                        <li><a href="https://t.me/vendroom" class="footer-link">Поддержка</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-4">
+                    <h6 class="text-white mb-3">Контакты</h6>
+                    <p class="small mb-1"><i class="bi bi-telegram me-2"></i><a href="https://t.me/vendroom" class="text-white text-decoration-none">t.me/vendroom</a></p>
+                    <p class="small"><i class="bi bi-envelope me-2"></i>info@vendroom.ru</p>
+                    <button type="button" class="btn btn-outline-light btn-sm mt-3" data-bs-toggle="modal" data-bs-target="#speedTestModal">
+                        <i class="bi bi-speedometer2 me-1"></i> Тест скорости
+                    </button>
+                </div>
+            </div>
+            <div class="border-top border-secondary mt-5 pt-4 text-center small">
+                <p>&copy; 2025 Vendroom. Все права защищены.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Speed Test Modal (Kept for functionality) -->
+    <div class="modal fade" id="speedTestModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content text-dark">
+                <div class="modal-header">
+                    <h5 class="modal-title">Тест соединения</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body text-center">
+                    <p>Проверка качества связи с сервером Vendroom.</p>
+                    <button type="button" id="startSpeedTestBtn" class="btn btn-primary mb-3">Начать тест</button>
+                    <div id="speedTestResults" class="text-start bg-light p-3 rounded">
+                        <div class="d-flex justify-content-between"><span>Ping:</span> <span id="pingResult" class="fw-bold">-</span></div>
+                        <div class="d-flex justify-content-between"><span>Скачивание:</span> <span id="downloadResult" class="fw-bold">-</span></div>
+                        <div class="d-flex justify-content-between"><span>Загрузка:</span> <span id="uploadResult" class="fw-bold">-</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="speedtest.js"></script>
+    <script>
+        // Auth Check Logic
+        document.addEventListener('DOMContentLoaded', function() {
+            const token = localStorage.getItem('token') || sessionStorage.getItem('token');
+            const loginBtn = document.getElementById('loginBtn');
+            
+            if (token && loginBtn) {
+                loginBtn.textContent = 'Личный кабинет';
+                loginBtn.href = 'dashboard.html?v=20260315-1';
+                
+                // Add optional validity check logic here if needed, 
+                // but for landing page speed, just changing the link is often enough.
+            }
+        });
+    </script>
+</body>
+</html>

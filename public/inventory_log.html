@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Журнал Движения Товаров - Отчёты Vendista</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css" />
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="mobile-extras.css">
+    <link rel="stylesheet" href="mobile-ux-overrides.css">
+    <link rel="stylesheet" href="bottom-dock.css">
+    <link rel="stylesheet" href="fab.css">
+    <link rel="stylesheet" href="custom-styles.css">
+    <link rel="stylesheet" href="dashboard-premium.css">
+    <style>
+      /* Inventory Log page specific adjustments */
+      /* Make "Назад к отчётам" button rectangular and compact */
+      .app-header .btn-back {
+        border-radius: 0 !important;
+        padding: .06rem .24rem !important;
+        display: inline-flex;
+        align-items: center;
+        gap: .25rem;
+        font-size: .85rem;
+        min-height: 20px;
+      }
+      .app-header .btn-back i { margin: 0 !important; }
+      /* Desktop: make key filter fields ~30% smaller */
+      #changeTypeFilter,
+      #dateFromFilter,
+      #dateToFilter,
+      #quantityLteFilter,
+      #stockDateFromFilter,
+      #stockDateToFilter,
+      #profitDateFromFilter,
+      #profitDateToFilter,
+      #profitGroupByFilter,
+      #stockMovementTypeFilter,
+      #initialLoadDate,
+      #expenseCategoryFilter,
+      #expenseDescriptionFilter,
+      #expenseDateFromFilter,
+      #expenseDateToFilter {
+        font-size: 0.7rem; /* ~30% smaller than 1rem */
+        padding: .25rem .4rem;
+        line-height: 1.2;
+        min-height: 30px;
+      }
+      #quantityLteFilter { max-width: 140px; }
+
+      @media (max-width: 900px) {
+        .form-control, .form-select, .btn { font-size: 0.5rem; padding: 6px 8px; }
+        .app-header { padding: .5rem .75rem; }
+        .app-header .app-title { font-size: 0.6rem; }
+        body[data-page="inventory-log"] .app-header{ margin-bottom: .5rem !important; }
+        body[data-page="inventory-log"] main.container{ margin-top: .5rem !important; }
+        body[data-page="inventory-log"] #reportTabs{ margin-bottom: .25rem !important; }
+        body[data-page="inventory-log"] #reportTabs .nav-link{
+          font-size: 0.5rem;
+          padding: .05rem .15rem;
+          line-height: 1;
+          min-height: auto;
+        }
+        body[data-page="inventory-log"] .tab-pane h4{
+          font-size: .45rem !important;
+          margin: .3rem 0 .2rem !important;
+          line-height: 1.05 !important;
+        }
+        body[data-page="inventory-log"] .tab-pane p.lead{
+          font-size: .32rem !important;
+          margin-bottom: .2rem !important;
+          line-height: 1.05 !important;
+        }
+        /* Keep title and back button on one line */
+        .app-header{ display:flex !important; align-items:center !important; justify-content:space-between !important; gap:.25rem; flex-wrap:nowrap !important; white-space:nowrap !important; }
+        .app-header .app-title{ margin:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; flex:1 1 auto !important; min-width:0 !important; }
+        .app-header .btn-back{ white-space:nowrap !important; flex:0 0 auto !important; display:inline-flex !important; margin-left:.25rem; }
+        #logPagination .pagination { gap: 2px; }
+        #logPagination .page-link { padding: .15rem .4rem; font-size: 10px; min-width: 28px; text-align: center; }
+        /* Unify pagination size across tabs */
+        #stockLogPagination .pagination { gap: 2px; }
+        #stockLogPagination .page-link { padding: .15rem .4rem; font-size: 10px; min-width: 28px; text-align: center; }
+        #expensesPagination .pagination { gap: 2px; }
+        #expensesPagination .page-link { padding: .15rem .4rem; font-size: 10px; min-width: 28px; text-align: center; }
+        /* На мобильных не показывать карточку фильтров и локальную кнопку */
+        .filters-card, .filters-toggle-btn { display: none !important; }
+
+        /* Сузить и уменьшить ключевые поля фильтров примерно на 30% */
+        #changeTypeFilter,
+        #dateFromFilter,
+        #dateToFilter,
+        #quantityLteFilter {
+          font-size: 0.35rem !important;
+          padding: 4px 6px !important;
+          line-height: 1.2 !important;
+          min-height: 26px;
+        }
+        /* Сделать поле количества чуть уже на мобильном */
+        #quantityLteFilter { max-width: 110px; }
+      }
+
+      /* Ненавязчивые вертикальные разделители между столбцами */
+      .table td + td, .table th + th { border-left: 1px solid #e5e7eb; }
+      .table { border-color: #e5e7eb; }
+
+      @media (max-width: 900px){
+        .app-header .btn-back {
+          font-size: .42rem;
+          padding: .05rem .18rem !important;
+          gap: .15rem;
+        }
+      }
+
+      /* By-machine tables: remove rounded corners / clipping */
+      body[data-page="inventory-log"] #logDisplayArea .dash-table-wrap,
+      body[data-page="inventory-log"] #logDisplayArea .table-container,
+      body[data-page="inventory-log"] #logDisplayArea .table-responsive,
+      body[data-page="inventory-log"] #logDisplayArea .dash-fit-table{
+        border-radius: 0 !important;
+        overflow: visible !important;
+      }
+      body[data-page="inventory-log"] #logDisplayArea .dash-fit-table{ border-collapse: separate; border-spacing: 0; }
+      /* Desktop: allow log headers/cells to wrap instead of overlapping */
+      @media (min-width: 901px){
+        body[data-page="inventory-log"] main.container{
+          max-width: 95vw;
+          width: 95vw;
+        }
+        body[data-page="inventory-log"] .table th,
+        body[data-page="inventory-log"] .table td{
+          padding: .01rem .05rem;
+          white-space: normal;
+          word-break: break-word;
+          overflow-wrap: anywhere;
+        }
+      }
+      body[data-page="inventory-log"] #logDisplayArea h4{ margin: .35rem .5% .25rem !important; }
+
+      /* Inline, page-scoped mobile rules (mirror inventory.html behavior) */
+      @media (max-width: 900px){
+        body[data-page="inventory-log"]{ --page-table-mult: .35; }
+        body[data-page="inventory-log"] .container{ padding-left: .5% !important; padding-right: .5% !important; }
+        body[data-page="inventory-log"] #logDisplayArea table,
+        body[data-page="inventory-log"] .table,
+        body[data-page="inventory-log"] table{
+          width: 99% !important; max-width: 99% !important;
+          margin-left: .5% !important; margin-right: .5% !important;
+          transform: none !important; filter: none !important;
+          font-size: calc(1rem * var(--table-font-mult) * var(--page-table-mult, 1)) !important;
+          line-height: 1.2 !important;
+        }
+        body[data-page="inventory-log"] .table th,
+        body[data-page="inventory-log"] .table td{
+          font-size: inherit !important; padding: 0 !important; border-radius: 0 !important;
+        }
+        body[data-page="inventory-log"] .table th *,
+        body[data-page="inventory-log"] .table td *{
+          font-size: inherit !important; line-height: inherit !important;
+        }
+        /* By-machine headings (name | address) on mobile */
+        body[data-page="inventory-log"] #logDisplayArea h4{
+          font-size: .6rem !important;
+          line-height: 1.1 !important;
+          margin: .35rem .5% .25rem !important;
+        }
+      }
+      /* Export toolbar icons - prevent stretching */
+      body[data-page="inventory-log"] .csv-export-toolbar{ display:flex; gap:.4rem; flex-wrap:wrap; margin:.35rem 0; }
+      body[data-page="inventory-log"] .csv-export-toolbar .btn{
+        display:inline-flex; align-items:center; gap:.35rem;
+        line-height:1; padding:.22rem .4rem; min-height:24px;
+      }
+      /* target any icon inside toolbar buttons/links */
+      body[data-page="inventory-log"] .csv-export-toolbar .btn img,
+      body[data-page="inventory-log"] .csv-export-toolbar .btn svg,
+      body[data-page="inventory-log"] .csv-export-toolbar a img,
+      body[data-page="inventory-log"] .csv-export-toolbar a svg{
+        width:14px; height:14px; aspect-ratio:1/1; object-fit:contain; display:inline-block; vertical-align:middle;
+      }
+      body[data-page="inventory-log"] .csv-export-toolbar .btn .bi,
+      body[data-page="inventory-log"] .csv-export-toolbar .btn i.bi{
+        font-size:14px; line-height:1; width:14px; height:14px; display:inline-block;
+      }
+      body[data-page="inventory-log"] .csv-export-toolbar .btn *{ flex:0 0 auto; }
+      body[data-page="inventory-log"] .csv-export-toolbar .btn span{ font-size:.78rem; line-height:1; }
+
+      /* Minimal header toolbar (CSV/XLS) sizing */
+      body[data-page="inventory-log"] .table-header-row{ gap:0; }
+      body[data-page="inventory-log"] .table-header-row .header-left{ font-size:.8rem; line-height:1.1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+      body[data-page="inventory-log"] .table-header-row .header-right{ display:flex; gap:2px; flex:0 0 auto; }
+      body[data-page="inventory-log"] .table-header-row .header-right .btn{ margin:0 !important; }
+      body[data-page="inventory-log"] .table-header-row .csv-export-btn{ border-radius:0 !important; }
+      body[data-page="inventory-log"] .table-header-row .csv-export-btn.me-2{ margin-right:2px !important; }
+      body[data-page="inventory-log"] .table-header-row .csv-export-btn{ padding:.12rem .26rem !important; min-height:18px; min-width:auto; }
+      body[data-page="inventory-log"] .table-header-row .csv-export-btn i.bi{ font-size:10px !important; width:10px; height:10px; line-height:1; display:inline-block; }
+      body[data-page="inventory-log"] .table-header-row .csv-export-btn img,
+      body[data-page="inventory-log"] .table-header-row .csv-export-btn svg{ width:10px; height:10px; aspect-ratio:1/1; object-fit:contain; display:inline-block; }
+
+      /* Make summary text really compact */
+      body[data-page="inventory-log"] .table-header-row .header-left small,
+      body[data-page="inventory-log"] .table-header-row .header-left .small{
+        font-size: 100%;
+      }
+
+      body[data-page="inventory-log"] .service-report-toolbar{
+        display:flex;
+        justify-content:flex-end;
+        gap:.35rem;
+        flex-wrap:wrap;
+        margin:.5rem 0;
+      }
+      body[data-page="inventory-log"] .report-period-preset-btn{
+        width:100%;
+        display:inline-flex;
+        align-items:center;
+        justify-content:space-between;
+        min-height:30px;
+        padding:.25rem .4rem;
+        line-height:1.2;
+        font-size:.7rem;
+        background:#fff;
+        border:1px solid #ced4da;
+        border-radius:.375rem;
+        box-shadow:none !important;
+        color:#212529;
+      }
+      body[data-page="inventory-log"] .report-period-preset-btn:hover,
+      body[data-page="inventory-log"] .report-period-preset-btn:focus,
+      body[data-page="inventory-log"] .report-period-preset-btn:active{
+        background:#fff;
+        color:#212529;
+        border-color:#86b7fe;
+        box-shadow:none !important;
+      }
+      body[data-page="inventory-log"] .service-summary-grid{
+        display:grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap:.6rem;
+        margin:.6rem 0 1rem;
+      }
+      body[data-page="inventory-log"] .service-summary-card{
+        border:1px solid #e5e7eb;
+        background:#fff;
+        padding:.65rem .75rem;
+        border-radius:0;
+      }
+      body[data-page="inventory-log"] .service-summary-card .label{
+        display:block;
+        font-size:.74rem;
+        color:#6b7280;
+        margin-bottom:.15rem;
+      }
+      body[data-page="inventory-log"] .service-summary-card .value{
+        display:block;
+        font-size:1rem;
+        font-weight:700;
+        line-height:1.15;
+      }
+      body[data-page="inventory-log"] .service-section{
+        margin:1rem 0;
+      }
+      body[data-page="inventory-log"] .service-session-card{
+        border:1px solid #e5e7eb;
+        background:#fff;
+        margin:.85rem 0;
+        padding:.75rem;
+      }
+      body[data-page="inventory-log"] .service-session-card.compact{
+        padding:.55rem .65rem;
+      }
+      body[data-page="inventory-log"] .service-session-head{
+        display:flex;
+        justify-content:space-between;
+        align-items:flex-start;
+        gap:.75rem;
+        flex-wrap:wrap;
+        margin-bottom:.5rem;
+      }
+      body[data-page="inventory-log"] .service-session-card.compact .service-session-head{
+        margin-bottom:0;
+      }
+      body[data-page="inventory-log"] .service-session-toggle{
+        border:1px solid #cbd5e1;
+        background:#fff;
+        color:#111827;
+        width:28px;
+        height:28px;
+        display:inline-flex;
+        align-items:center;
+        justify-content:center;
+        font-weight:700;
+        line-height:1;
+        cursor:pointer;
+      }
+      body[data-page="inventory-log"] .service-session-toggle[aria-expanded="true"]{
+        background:#f3f4f6;
+      }
+      body[data-page="inventory-log"] .service-session-body{
+        margin-top:.65rem;
+      }
+      body[data-page="inventory-log"] .service-session-card.compact .service-session-body{
+        display:none;
+      }
+      body[data-page="inventory-log"] .service-session-card.compact.is-open .service-session-body{
+        display:block;
+      }
+      body[data-page="inventory-log"] .service-session-title{
+        margin:0;
+        font-size:1rem;
+        line-height:1.2;
+      }
+      body[data-page="inventory-log"] .service-session-meta{
+        font-size:.78rem;
+        color:#6b7280;
+      }
+      body[data-page="inventory-log"] .service-session-badges{
+        display:flex;
+        flex-wrap:wrap;
+        gap:.35rem;
+        margin:.4rem 0 .6rem;
+      }
+      body[data-page="inventory-log"] .service-session-notes{
+        font-size:.78rem;
+        color:#4b5563;
+        margin:.15rem 0 .65rem;
+      }
+      body[data-page="inventory-log"] .service-session-notes strong{
+        color:#111827;
+      }
+      body[data-page="inventory-log"] .service-inline-summary{
+        font-size:.86rem;
+        color:#374151;
+        margin:.2rem 0 .6rem;
+      }
+      body[data-page="inventory-log"] .service-agg-title{
+        margin:.5rem 0 .35rem;
+        font-size:.95rem;
+      }
+      body[data-page="inventory-log"] .service-empty{
+        padding:.75rem;
+        border:1px dashed #d1d5db;
+        background:#fff;
+        color:#6b7280;
+      }
+
+      @media (max-width: 900px) {
+        #reportTabs .nav-link {
+          font-size: 0.35rem;
+          padding: .05rem .15rem;
+          line-height: 1;
+        }
+        body[data-page="inventory-log"] .service-summary-grid{
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap:.35rem;
+        }
+        body[data-page="inventory-log"] .service-summary-card{
+          padding:.4rem .45rem;
+        }
+        body[data-page="inventory-log"] .service-summary-card .label{
+          font-size:.5rem;
+        }
+        body[data-page="inventory-log"] .service-summary-card .value{
+          font-size:.66rem;
+        }
+        body[data-page="inventory-log"] .service-session-card{
+          padding:.45rem;
+          margin:.45rem 0;
+        }
+        body[data-page="inventory-log"] .service-session-toggle{
+          width:20px;
+          height:20px;
+          font-size:.55rem;
+        }
+        body[data-page="inventory-log"] .service-session-title{
+          font-size:.62rem;
+        }
+        body[data-page="inventory-log"] .service-session-meta,
+        body[data-page="inventory-log"] .service-session-notes,
+        body[data-page="inventory-log"] .service-inline-summary{
+          font-size:.48rem;
+          line-height:1.15;
+        }
+        body[data-page="inventory-log"] .service-report-toolbar .btn{
+          font-size:.5rem;
+          padding:.18rem .3rem;
+        }
+        body[data-page="inventory-log"] .report-period-preset-btn{
+          font-size:.35rem !important;
+          min-height:26px !important;
+          padding:4px 6px !important;
+          line-height:1.2 !important;
+        }
+      }
+    </style>
+</head>
+<body data-page="inventory-log" data-no-table-autoshrink="1">
+    <header class="app-header">
+        <h1 class="app-title">
+            <img src="assets_unified/brand-favicon1.jpg" alt="Logo" style="height: 40px; border-radius: 6px;">
+            Журнал Движения Товаров
+        </h1>
+        <a href="dashboard.html" class="btn btn-secondary btn-back"><i class="bi bi-arrow-left"></i>Назад к отчётам</a>
+    </header>
+    <div id="globalStatusMessage" class="status-message-bar alert alert-info hidden" role="alert"></div>
+
+    <main class="container mt-4">
+        <ul class="nav nav-tabs" id="reportTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="inventory-log-tab" data-bs-toggle="tab" data-bs-target="#inventory-log-pane" type="button" role="tab" aria-controls="inventory-log-pane" aria-selected="true">Журнал Движения Товаров</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="service-report-tab" data-bs-toggle="tab" data-bs-target="#service-report-pane" type="button" role="tab" aria-controls="service-report-pane" aria-selected="false">Обслуживание</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="incassation-journal-tab" data-bs-toggle="tab" data-bs-target="#incassation-journal-pane" type="button" role="tab" aria-controls="incassation-journal-pane" aria-selected="false">Журнал инкассаций</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="stock-log-tab" data-bs-toggle="tab" data-bs-target="#stock-log-pane" type="button" role="tab" aria-controls="stock-log-pane" aria-selected="false">Журнал Склада</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="profitability-tab" data-bs-toggle="tab" data-bs-target="#profitability-pane" type="button" role="tab" aria-controls="profitability-pane" aria-selected="false">Отчет по Прибыльности</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="expenses-report-tab" data-bs-toggle="tab" data-bs-target="#expenses-report-pane" type="button" role="tab" aria-controls="expenses-report-pane" aria-selected="false">Отчет по Расходам</button>
+            </li>
+        </ul>
+
+        <div class="tab-content" id="reportTabsContent">
+            <div class="tab-pane fade show active" id="inventory-log-pane" role="tabpanel" aria-labelledby="inventory-log-tab" tabindex="0">
+                <div class="card filters-card mt-3">
+                    <div class="card-header">Фильтры</div>
+                    <div class="card-body">
+                        <div class="controls" data-tab-id="inventory-log-pane" data-mobile-filter="exclude">
+                             <div class="row g-2 align-items-end">
+                            <div class="col-md-3">
+                                <label for="machineFilter" class="form-label">Автомат</label>
+                                <select id="machineFilter" class="form-select"></select>
+                            </div>
+                            <div class="col-md-3">
+                                <label for="productFilter" class="form-label">Товар</label>
+                                <select id="productFilter" class="form-select"></select>
+                            </div>
+                            <div class="col-md-2">
+                                <label for="changeTypeFilter" class="form-label">Тип операции</label>
+                                <select id="changeTypeFilter" class="form-select">
+                                    <option value="ALL">Все</option>
+                                    <option value="SALE">Продажа</option>
+                                    <option value="REPLENISHMENT">Пополнение</option>
+                                    <option value="ADJUSTMENT">Корректировка</option>
+                                    <option value="SWAP_IN">Смена (приход)</option>
+                                    <option value="SWAP_OUT">Смена (уход)</option>
+                                </select>
+                            </div>
+                            <div class="col-md-2">
+                                <label for="dateFromFilter" class="form-label">Дата с</label>
+                                <input type="date" id="dateFromFilter" class="form-control">
+                            </div>
+                            <div class="col-md-2">
+                                <label for="dateToFilter" class="form-label">Дата по</label>
+                                <input type="date" id="dateToFilter" class="form-control">
+                            </div>
+                            <div class="col-md-2">
+                                <label for="inventoryPeriodPresetBtn" class="form-label">Период</label>
+                                <div class="dropdown">
+                                    <button class="btn btn-outline-secondary dropdown-toggle report-period-preset-btn" type="button" id="inventoryPeriodPresetBtn" data-bs-toggle="dropdown" aria-expanded="false">
+                                        <span id="inventoryPeriodPresetBtnLabel">Период</span>
+                                    </button>
+                                    <ul class="dropdown-menu w-100" id="inventoryPeriodPresetMenu" aria-labelledby="inventoryPeriodPresetBtn">
+                                        <li><button class="dropdown-item" type="button" data-period="today">Сегодня</button></li>
+                                        <li><button class="dropdown-item" type="button" data-period="yesterday">Вчера</button></li>
+                                        <li><button class="dropdown-item" type="button" data-period="week">Неделя</button></li>
+                                        <li><button class="dropdown-item" type="button" data-period="month">Месяц</button></li>
+                                        <li><button class="dropdown-item" type="button" data-period="quarter">Квартал</button></li>
+                                        <li><button class="dropdown-item" type="button" data-period="year">Год</button></li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row g-2 align-items-end mt-2">
+
+                            <div class="col-auto">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" id="summaryOnlyToggle">
+                                    <label class="form-check-label" for="summaryOnlyToggle">Сводка</label>
+                                </div>
+                            </div>
+                             <div class="col-auto">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" id="byMachineToggle">
+                                    <label class="form-check-label" for="byMachineToggle">По автоматам</label>
+                                </div>
+                            </div>
+                            <div class="col-auto">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" id="errorsOnlyToggle">
+                                    <label class="form-check-label" for="errorsOnlyToggle">Только с ошибками</label>
+                                </div>
+                            </div>
+                            <div class="col-auto">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" id="enableDeleteModeToggle">
+                                    <label class="form-check-label" for="enableDeleteModeToggle">Удаление</label>
+                                </div>
+                            </div>
+                            <div class="col-auto" style="width: 150px;">
+                                 <input type="number" id="quantityLteFilter" class="form-control form-control-sm" placeholder="Кол-во <=">
+                            </div>
+                            <div class="col-auto">
+                                <button id="generateReportBtn" class="btn btn-primary">Сформировать</button>
+                            </div>
+                        </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="logDisplayArea" class="mt-2">
+                    <!-- Results will be rendered here -->
+                </div>
+                <div id="logPagination" class="d-flex justify-content-center mt-3"></div>
+            </div>
+
+            <div class="tab-pane fade" id="service-report-pane" role="tabpanel" aria-labelledby="service-report-tab" tabindex="0">
+                <div class="card filters-card mt-3">
+                    <div class="card-header">Фильтры</div>
+                    <div class="card-body">
+                        <div class="controls" data-tab-id="service-report-pane" data-mobile-filter="exclude">
+                            <div class="row g-2 align-items-end">
+                                <div class="col-md-3">
+                                    <label for="serviceMachineFilter" class="form-label">Автомат</label>
+                                    <select id="serviceMachineFilter" class="form-select"></select>
+                                </div>
+                                <div class="col-md-3">
+                                    <label for="serviceProductFilter" class="form-label">Товар</label>
+                                    <select id="serviceProductFilter" class="form-select"></select>
+                                </div>
+                                <div class="col-md-2">
+                                    <label for="serviceDateFromFilter" class="form-label">Дата с</label>
+                                    <input type="date" id="serviceDateFromFilter" class="form-control">
+                                </div>
+                                <div class="col-md-2">
+                                    <label for="serviceDateToFilter" class="form-label">Дата по</label>
+                                    <input type="date" id="serviceDateToFilter" class="form-control">
+                                </div>
+                                <div class="col-md-2">
+                                    <label for="servicePeriodPresetBtn" class="form-label">Период</label>
+                                    <div class="dropdown">
+                                        <button class="btn btn-outline-secondary dropdown-toggle report-period-preset-btn" type="button" id="servicePeriodPresetBtn" data-bs-toggle="dropdown" aria-expanded="false">
+                                            <span id="servicePeriodPresetBtnLabel">Сегодня</span>
+                                        </button>
+                                        <ul class="dropdown-menu w-100" id="servicePeriodPresetMenu" aria-labelledby="servicePeriodPresetBtn">
+                                            <li><button class="dropdown-item" type="button" data-period="today">Сегодня</button></li>
+                                            <li><button class="dropdown-item" type="button" data-period="yesterday">Вчера</button></li>
+                                            <li><button class="dropdown-item" type="button" data-period="week">Неделя</button></li>
+                                            <li><button class="dropdown-item" type="button" data-period="month">Месяц</button></li>
+                                            <li><button class="dropdown-item" type="button" data-period="quarter">Квартал</button></li>
+                                            <li><button class="dropdown-item" type="button" data-period="year">Год</button></li>
+                                        </ul>
+                                    </div>
+                                </div>
+                                <div class="col-md-2">
+                                    <label for="serviceSessionGapFilter" class="form-label">Пауза, мин</label>
+                                    <input type="number" min="5" max="120" step="5" id="serviceSessionGapFilter" class="form-control" value="20">
+                                </div>
+                            </div>
+                            <div class="row g-2 align-items-end mt-2">
+                                <div class="col-auto">
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" id="serviceIncludeLoadedToggle" checked>
+                                        <label class="form-check-label" for="serviceIncludeLoadedToggle">Загружено</label>
+                                    </div>
+                                </div>
+                                <div class="col-auto">
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" id="serviceIncludeRemovedToggle" checked>
+                                        <label class="form-check-label" for="serviceIncludeRemovedToggle">Изъято</label>
+                                    </div>
+                                </div>
+                                <div class="col-auto">
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" id="serviceIncludeAdjustmentsToggle" checked>
+                                        <label class="form-check-label" for="serviceIncludeAdjustmentsToggle">Корректировки</label>
+                                    </div>
+                                </div>
+                                <div class="col-auto">
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" id="serviceShowCostToggle" checked>
+                                        <label class="form-check-label" for="serviceShowCostToggle">Сумма закупки</label>
+                                    </div>
+                                </div>
+                                <div class="col-auto">
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" id="serviceShowRetailToggle" checked>
+                                        <label class="form-check-label" for="serviceShowRetailToggle">Сумма реализации</label>
+                                    </div>
+                                </div>
+                                <div class="col-auto">
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" id="serviceCompactToggle">
+                                        <label class="form-check-label" for="serviceCompactToggle">Кратко</label>
+                                    </div>
+                                </div>
+                                <div class="col-auto">
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" id="serviceIncassationOnlyToggle">
+                                        <label class="form-check-label" for="serviceIncassationOnlyToggle">Инкассация</label>
+                                    </div>
+                                </div>
+                                <div class="col-auto">
+                                    <button id="generateServiceReportBtn" class="btn btn-primary">Сформировать</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="serviceReportDisplayArea" class="mt-2">
+                    <!-- Service report results -->
+                </div>
+            </div>
+
+            <div class="tab-pane fade" id="incassation-journal-pane" role="tabpanel" aria-labelledby="incassation-journal-tab" tabindex="0">
+                <div class="card filters-card mt-3">
+                    <div class="card-header">Фильтры</div>
+                    <div class="card-body">
+                        <div class="controls" data-tab-id="incassation-journal-pane" data-mobile-filter="exclude">
+                            <div class="row g-2 align-items-end">
+                                <div class="col-md-4">
+                                    <label for="incassationMachineFilter" class="form-label">Автомат</label>
+                                    <select id="incassationMachineFilter" class="form-select"></select>
+                                </div>
+                                <div class="col-md-2">
+                                    <label for="incassationDateFromFilter" class="form-label">Дата с</label>
+                                    <input type="date" id="incassationDateFromFilter" class="form-control">
+                                </div>
+                                <div class="col-md-2">
+                                    <label for="incassationDateToFilter" class="form-label">Дата по</label>
+                                    <input type="date" id="incassationDateToFilter" class="form-control">
+                                </div>
+                                <div class="col-md-2">
+                                    <label for="incassationPeriodPresetBtn" class="form-label">Период</label>
+                                    <div class="dropdown">
+                                        <button class="btn btn-outline-secondary dropdown-toggle report-period-preset-btn" type="button" id="incassationPeriodPresetBtn" data-bs-toggle="dropdown" aria-expanded="false">
+                                            <span id="incassationPeriodPresetBtnLabel">Сегодня</span>
+                                        </button>
+                                        <ul class="dropdown-menu w-100" id="incassationPeriodPresetMenu" aria-labelledby="incassationPeriodPresetBtn">
+                                            <li><button class="dropdown-item" type="button" data-period="today">Сегодня</button></li>
+                                            <li><button class="dropdown-item" type="button" data-period="yesterday">Вчера</button></li>
+                                            <li><button class="dropdown-item" type="button" data-period="week">Неделя</button></li>
+                                            <li><button class="dropdown-item" type="button" data-period="month">Месяц</button></li>
+                                            <li><button class="dropdown-item" type="button" data-period="quarter">Квартал</button></li>
+                                            <li><button class="dropdown-item" type="button" data-period="year">Год</button></li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row g-2 align-items-end mt-2">
+                                <div class="col-auto">
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" id="incassationCorrectedOnlyToggle">
+                                        <label class="form-check-label" for="incassationCorrectedOnlyToggle">Только скорректированные</label>
+                                    </div>
+                                </div>
+                                <div class="col-auto">
+                                    <button id="generateIncassationReportBtn" class="btn btn-primary">Сформировать</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div id="incassationJournalDisplayArea" class="mt-2">
+                    <!-- Incassation journal results -->
+                </div>
+            </div>
+
+            <div class="tab-pane fade" id="stock-log-pane" role="tabpanel" aria-labelledby="stock-log-tab" tabindex="0">
+                <div class="card filters-card mt-3">
+                    <div class="card-header">Фильтры</div>
+                    <div class="card-body">
+                        <div class="controls" data-tab-id="stock-log-pane" data-mobile-filter="exclude">
+                            <div class="row g-2 align-items-end">
+                                <div class="col-md-4">
+                                    <label for="stockProductFilter" class="form-label">Товар</label>
+                                    <select id="stockProductFilter" class="form-select"></select>
+                                </div>
+                                <div class="col-md-4">
+                                    <label for="stockMovementTypeFilter" class="form-label">Тип движения</label>
+                                    <select id="stockMovementTypeFilter" class="form-select">
+                                        <option value="ALL">Все</option>
+                                        <option value="STOCK_IN">Поступление на склад</option>
+                                        <option value="LOAD_TO_MACHINE">Загрузка в автомат</option>
+                                        <option value="RETURN_FROM_MACHINE">Возврат из автомата</option>
+                                        <option value="MANUAL_ADJUSTMENT">Ручная корректировка</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-2">
+                                    <label for="stockDateFromFilter" class="form-label">Дата с</label>
+                                    <input type="date" id="stockDateFromFilter" class="form-control">
+                                </div>
+                                <div class="col-md-2">
+                                    <label for="stockDateToFilter" class="form-label">Дата по</label>
+                                    <input type="date" id="stockDateToFilter" class="form-control">
+                                </div>
+                                <div class="col-md-2">
+                                    <label for="stockPeriodPresetBtn" class="form-label">Период</label>
+                                    <div class="dropdown">
+                                        <button class="btn btn-outline-secondary dropdown-toggle report-period-preset-btn" type="button" id="stockPeriodPresetBtn" data-bs-toggle="dropdown" aria-expanded="false">
+                                            <span id="stockPeriodPresetBtnLabel">Период</span>
+                                        </button>
+                                        <ul class="dropdown-menu w-100" id="stockPeriodPresetMenu" aria-labelledby="stockPeriodPresetBtn">
+                                            <li><button class="dropdown-item" type="button" data-period="today">Сегодня</button></li>
+                                            <li><button class="dropdown-item" type="button" data-period="yesterday">Вчера</button></li>
+                                            <li><button class="dropdown-item" type="button" data-period="week">Неделя</button></li>
+                                            <li><button class="dropdown-item" type="button" data-period="month">Месяц</button></li>
+                                            <li><button class="dropdown-item" type="button" data-period="quarter">Квартал</button></li>
+                                            <li><button class="dropdown-item" type="button" data-period="year">Год</button></li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row g-2 align-items-end mt-2">
+                                <div class="col-auto">
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" id="warehouseSummaryToggle">
+                                        <label class="form-check-label" for="warehouseSummaryToggle">Сводка по складу</label>
+                                    </div>
+                                </div>
+                                <div class="col-auto">
+                                    <button id="generateStockReportBtn" class="btn btn-primary">Сформировать</button>
+                                </div>
+                                <div class="col-auto ms-auto">
+                                     
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div id="stockLogDisplayArea" class="mt-2">
+                    <!-- Stock Log results will be rendered here -->
+                </div>
+                <div id="stockLogPagination" class="d-flex justify-content-center mt-3"></div>
+            </div>
+
+            <div class="tab-pane fade" id="profitability-pane" role="tabpanel" aria-labelledby="profitability-tab" tabindex="0">
+                <div class="card filters-card mt-3">
+                    <div class="card-header">Фильтры</div>
+                    <div class="card-body">
+                        <div class="controls" data-tab-id="profitability-pane" data-mobile-filter="exclude">
+                            <div class="row g-2 align-items-end">
+                                <div class="col-md-3">
+                                    <label for="profitMachineFilter" class="form-label">Автомат</label>
+                                    <select id="profitMachineFilter" class="form-select"></select>
+                                </div>
+                                <div class="col-md-3">
+                                    <label for="profitProductFilter" class="form-label">Товар</label>
+                                    <select id="profitProductFilter" class="form-select"></select>
+                                </div>
+                                <div class="col-md-2">
+                                    <label for="profitDateFromFilter" class="form-label">Дата с</label>
+                                    <input type="date" id="profitDateFromFilter" class="form-control">
+                                </div>
+                                <div class="col-md-2">
+                                    <label for="profitDateToFilter" class="form-label">Дата по</label>
+                                    <input type="date" id="profitDateToFilter" class="form-control">
+                                </div>
+                                <div class="col-md-2">
+                                    <label for="profitPeriodPresetBtn" class="form-label">Период</label>
+                                    <div class="dropdown">
+                                        <button class="btn btn-outline-secondary dropdown-toggle report-period-preset-btn" type="button" id="profitPeriodPresetBtn" data-bs-toggle="dropdown" aria-expanded="false">
+                                            <span id="profitPeriodPresetBtnLabel">Период</span>
+                                        </button>
+                                        <ul class="dropdown-menu w-100" id="profitPeriodPresetMenu" aria-labelledby="profitPeriodPresetBtn">
+                                            <li><button class="dropdown-item" type="button" data-period="today">Сегодня</button></li>
+                                            <li><button class="dropdown-item" type="button" data-period="yesterday">Вчера</button></li>
+                                            <li><button class="dropdown-item" type="button" data-period="week">Неделя</button></li>
+                                            <li><button class="dropdown-item" type="button" data-period="month">Месяц</button></li>
+                                            <li><button class="dropdown-item" type="button" data-period="quarter">Квартал</button></li>
+                                            <li><button class="dropdown-item" type="button" data-period="year">Год</button></li>
+                                        </ul>
+                                    </div>
+                                </div>
+                                 <div class="col-md-3">
+                                     <label for="profitGroupByFilter" class="form-label">Группировать по</label>
+                                     <select id="profitGroupByFilter" class="form-select form-select-sm">
+                                         <option value="detailed" selected>Детально</option>
+                                         <option value="product">По товарам</option>
+                                         <option value="address">По адресам</option>
+                                     </select>
+                                 </div>
+                             </div>
+                            <div class="row g-2 align-items-end mt-2">
+                                <div class="col-auto">
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" id="profitIncludeLossesToggle">
+                                        <label class="form-check-label" for="profitIncludeLossesToggle">Учитывать списания и расходы</label>
+                                    </div>
+                                </div>
+                                <div class="col-auto">
+                                    <button id="generateProfitReportBtn" class="btn btn-primary">Сформировать</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div id="profitabilityDisplayArea" class="mt-2">
+                    <!-- Profitability report results will be rendered here -->
+                </div>
+                <div id="profitabilityPagination" class="d-flex justify-content-center mt-3"></div>
+            </div>
+
+            <div class="tab-pane fade" id="expenses-report-pane" role="tabpanel" aria-labelledby="expenses-report-tab" tabindex="0">
+                <div class="card filters-card mt-3">
+                    <div class="card-header">Фильтры</div>
+                    <div class="card-body">
+                        <div class="controls" data-tab-id="expenses-report-pane" data-mobile-filter="exclude">
+                            <div class="row g-2 align-items-end">
+                                <div class="col-md-4">
+                                    <label for="expenseCategoryFilter" class="form-label">Категория</label>
+                                    <input type="text" id="expenseCategoryFilter" class="form-control">
+                                </div>
+                                <div class="col-md-4">
+                                    <label for="expenseDescriptionFilter" class="form-label">Описание</label>
+                                    <input type="text" id="expenseDescriptionFilter" class="form-control">
+                                </div>
+                                <div class="col-md-2">
+                                    <label for="expenseDateFromFilter" class="form-label">Дата с</label>
+                                    <input type="date" id="expenseDateFromFilter" class="form-control">
+                                </div>
+                                <div class="col-md-2">
+                                    <label for="expenseDateToFilter" class="form-label">Дата по</label>
+                                    <input type="date" id="expenseDateToFilter" class="form-control">
+                                </div>
+                                <div class="col-md-2">
+                                    <label for="expensesPeriodPresetBtn" class="form-label">Период</label>
+                                    <div class="dropdown">
+                                        <button class="btn btn-outline-secondary dropdown-toggle report-period-preset-btn" type="button" id="expensesPeriodPresetBtn" data-bs-toggle="dropdown" aria-expanded="false">
+                                            <span id="expensesPeriodPresetBtnLabel">Период</span>
+                                        </button>
+                                        <ul class="dropdown-menu w-100" id="expensesPeriodPresetMenu" aria-labelledby="expensesPeriodPresetBtn">
+                                            <li><button class="dropdown-item" type="button" data-period="today">Сегодня</button></li>
+                                            <li><button class="dropdown-item" type="button" data-period="yesterday">Вчера</button></li>
+                                            <li><button class="dropdown-item" type="button" data-period="week">Неделя</button></li>
+                                            <li><button class="dropdown-item" type="button" data-period="month">Месяц</button></li>
+                                            <li><button class="dropdown-item" type="button" data-period="quarter">Квартал</button></li>
+                                            <li><button class="dropdown-item" type="button" data-period="year">Год</button></li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row g-2 align-items-end mt-2">
+                                <div class="col-auto">
+                                    <button id="generateExpensesReportBtn" class="btn btn-primary">Сформировать</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div id="expensesDisplayArea" class="mt-2">
+                    <!-- Expenses report results will be rendered here -->
+                </div>
+                <div id="expensesPagination" class="d-flex justify-content-center mt-3"></div>
+            </div>
+        </div>
+
+    </main>
+
+    <div class="modal fade" id="incassationEditModal" tabindex="-1" aria-labelledby="incassationEditModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="incassationEditModalLabel">Корректировка времени инкассации</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Закрыть"></button>
+          </div>
+          <div class="modal-body">
+            <div class="mb-2 small text-muted" id="incassationEditModalMeta"></div>
+            <div class="mb-3">
+              <label for="incassationEffectiveTimeInput" class="form-label">Новое время инкассации</label>
+              <input type="datetime-local" class="form-control" id="incassationEffectiveTimeInput">
+            </div>
+            <div class="mb-2">
+              <label for="incassationCorrectionReasonInput" class="form-label">Причина корректировки</label>
+              <textarea class="form-control" id="incassationCorrectionReasonInput" rows="3" placeholder="Например: инкассация была выполнена во время обслуживания, но кнопка нажата позже"></textarea>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Отмена</button>
+            <button type="button" class="btn btn-primary" id="saveIncassationCorrectionBtn">Сохранить</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+  <script src="machine-visibility.js?v=20260311-5"></script>
+  <script src="script.js?v=20260311-5"></script>
+  <script src="table-tools.js"></script>
+  <script src="table-resizer.js"></script>
+  <script src="inventory_log.js?v=20260315-10"></script>
+  <script src="inventory_log_css_fix.js"></script>
+  <script src="mobile-filters.js"></script>
+  <script src="app-actions.js"></script>
+  <script src="fab-controller.js"></script>
+  <script src="mobile-extras.js"></script>
+  <script src="/bottom-dock.js"></script>
+  <script src="logout.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    function setupMobileFilterTabs() {
+        // Only run on mobile
+        if (!window.matchMedia('(max-width: 767.98px)').matches) {
+            return;
+        }
+
+        const offcanvasBody = document.querySelector('#filtersOffcanvas .offcanvas-body');
+        if (!offcanvasBody) {
+            // If mobile-filters.js hasn't created the offcanvas yet, wait a bit.
+            setTimeout(setupMobileFilterTabs, 100);
+            return;
+        }
+
+        // Dispatch a custom event to let other scripts know the mobile UI is ready
+        document.dispatchEvent(new CustomEvent('mobileFiltersReady'));
+
+        function getActivePaneId() {
+            const activeTabBtn = document.querySelector('#reportTabs .nav-link.active[data-bs-target]');
+            if (activeTabBtn) {
+                const target = activeTabBtn.getAttribute('data-bs-target') || '';
+                if (target.startsWith('#')) return target.slice(1);
+            }
+            const activePane = document.querySelector('.tab-pane.active');
+            return activePane ? activePane.id : null;
+        }
+
+        function updateFilterVisibility() {
+            const activePaneId = getActivePaneId();
+            if (!activePaneId) return;
+            const allControls = offcanvasBody.querySelectorAll('.controls');
+            const allKnownControls = document.querySelectorAll('.controls[data-tab-id]');
+            let activeControl = null;
+
+            allKnownControls.forEach(control => {
+                if (control.getAttribute('data-tab-id') === activePaneId) {
+                    activeControl = control;
+                }
+            });
+
+            allKnownControls.forEach(control => {
+                const isActive = control === activeControl;
+                if (isActive) {
+                    control.style.display = 'block';
+                    if (offcanvasBody.firstElementChild !== control) {
+                        offcanvasBody.prepend(control);
+                    }
+                } else {
+                    control.style.display = 'none';
+                    const placeholder = control.__placeholder;
+                    if (placeholder && placeholder.parentNode && placeholder.nextSibling !== control) {
+                        placeholder.parentNode.insertBefore(control, placeholder.nextSibling);
+                    }
+                }
+            });
+
+            if (activeControl && !offcanvasBody.contains(activeControl)) {
+                offcanvasBody.prepend(activeControl);
+            }
+            offcanvasBody.scrollTop = 0;
+        }
+
+        // Initial run
+        updateFilterVisibility();
+
+        // Run on tab change
+        document.querySelectorAll('#reportTabs button').forEach(button => {
+            button.addEventListener('shown.bs.tab', updateFilterVisibility);
+        });
+        document.addEventListener('shown.bs.offcanvas', function(ev){
+            if (ev.target && ev.target.id === 'filtersOffcanvas') updateFilterVisibility();
+        });
+        if (window.jQuery) {
+            window.jQuery(document).on('select2:open', '#machineFilter, #productFilter, #stockProductFilter, #profitProductFilter, #profitMachineFilter, #serviceMachineFilter, #serviceProductFilter, #incassationMachineFilter', function(){
+                updateFilterVisibility();
+            });
+        }
+    }
+
+    setupMobileFilterTabs();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,34 @@
+
+/* === Fit-in-width & Pinch-lock for dashboard tables (Сводка/Список/События/Возвраты) === */
+@media (max-width: 900px){
+  .dash-table-wrap{
+    touch-action: pan-y !important;
+    -ms-touch-action: pan-y !important;
+    overscroll-behavior-x: contain;
+    overflow-x: hidden !important;
+    overflow-y: auto;
+  }
+  /* Let Sales (Summary) accept pinch so whole page zooms */
+  #sales-result-container.dash-table-wrap{ touch-action: auto !important; -ms-touch-action: auto !important; }
+  .dash-fit-table{
+    width: 100% !important;
+    max-width: 100% !important;
+    table-layout: auto !important;
+  }
+  .dash-fit-table th,
+  .dash-fit-table td{
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
+    word-break: break-word !important;
+    font-size: inherit;
+    padding: calc(6px * var(--table-mult, 1)) calc(4px * var(--table-mult, 1)) !important;
+  }
+  /* Disable sticky headers for mobile dash tables to avoid misalignment at scroll end */
+  .dash-fit-table thead th{ position: static !important; top: auto !important; }
+}
+
+/* Final override to prevent sticky headers on mobile dash tables */
+@media (max-width: 900px){
+  .dash-fit-table thead th{ position: static !important; top: auto !important; }
+  .dash-table-wrap{ overflow-x: hidden !important; }
+}

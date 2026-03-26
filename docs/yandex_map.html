@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Карта Маршрутов</title>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <script src="https://api-maps.yandex.ru/2.1/?apikey=e812ff72-637b-43d9-bb29-f5b9e95dc487&lang=ru_RU" type="text/javascript"></script>
+    <style>
+        html, body, #map {
+            width: 100%; height: 100%; padding: 0; margin: 0;
+            font-family: Arial, sans-serif;
+        }
+        #info {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+            max-width: 300px;
+            max-height: 250px;
+            overflow-y: auto;
+            z-index: 1000;
+        }
+        #route-panel {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+            z-index: 1000;
+            width: 250px;
+        }
+        #route-panel button, #route-panel .button-link {
+            display: block;
+            box-sizing: border-box;
+            margin-top: 8px;
+            width: 100%;
+            padding: 10px;
+            text-align: center;
+            border: 1px solid #b0b0b0;
+            border-radius: 3px;
+            background: #fff;
+            cursor: pointer;
+            text-decoration: none;
+            color: #000;
+            font-weight: bold;
+        }
+        #route-panel .button-link:hover, #route-panel button:hover {
+            background: #f0f0f0;
+            border-color: #999;
+        }
+        .yandex-button {
+            background-color: #ffdb4d; /* Yandex yellow */
+            border-color: #fcc622;
+        }
+         .yandex-button:hover {
+            background: #fcc622;
+        }
+        #route-message {
+            margin-top: 8px;
+            font-size: 0.9em;
+            color: #333;
+        }
+        #route-panel label {
+            display: block;
+            margin: 8px 0;
+            padding: 3px;
+            border-radius: 3px;
+        }
+        #route-panel label:hover {
+            background-color: #f0f0f0;
+        }
+        .checkbox-panel {
+             border-top: 1px solid #ccc;
+             margin-top: 8px;
+             padding-top: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div id="map"></div>
+    <div id="info">
+        <p><strong>Статус геокодирования:</strong></p>
+        <div id="status">Инициализация...</div>
+        <p><strong>Не найденные адреса:</strong></p>
+        <ul id="failed-list"></ul>
+    </div>
+    <div id="route-panel">
+        <strong>Построение маршрута</strong>
+        <p>Выбранные точки: <span id="route-points-count">0</span>.</p>
+        <div class="checkbox-panel">
+             <p style="margin: 0 0 5px 0;"><b>Режим выбора:</b></p>
+            <label><input type="checkbox" id="placemarkSelectMode"> Выбирать точки</label>
+            <label><input type="checkbox" id="clusterSelectMode"> Выбирать группы</label>
+        </div>
+        <button id="buildRouteBtn">Построить маршрут</button>
+        <button id="clearRouteBtn">Очистить маршрут</button>
+        <div id="route-message"></div>
+        <a id="openInMapsBtn" class="button-link" href="#" style="display:none;" target="_blank">Открыть на Яндекс.Картах (сайт)</a>
+        <a id="openInNavigatorBtn" class="button-link yandex-button" href="#" style="display:none;" target="_blank">Открыть в Навигаторе (приложение)</a>
+    </div>
+
+    <script type="text/javascript">
+        ymaps.ready(init);
+
+        function init() {
+            var myMap = new ymaps.Map("map", {
+                center: [45.035470, 41.971321], // Центр Ставрополя
+                zoom: 8
+            });
+
+            myMap.controls.remove('searchControl');
+            myMap.controls.remove('trafficControl');
+            myMap.controls.remove('geolocationControl');
+            myMap.controls.remove('fullscreenControl');
+            myMap.controls.add('zoomControl');
+
+            var addresses = [
+                "Рогожникова 23к1, Ставрополь",
+                "45 Параллель 83, Ставрополь",
+                "Матрены Наздрачевой 5/4, Ставрополь",
+                "Черниговская 6, Ставрополь",
+                "Доваторцев 90а, Ставрополь",
+                "Спутник 1, Ставрополь",
+                "Пирогова 44, Ставрополь",
+                "Ленина 299, Ставрополь",
+                "Мира 280/6А, Ставрополь",
+                "Серова 468А, Ставрополь",
+                "Карла Маркса 59, Ставрополь",
+                "Доваторцев 4, г. Ставрополь",
+                "Морозова 46, г. Ставрополь",
+                "Морозова 14, г. Ставрополь",
+                "Мира 328, г. Ставрополь",
+                "Ленина 242, г. Ставрополь",
+                "Комсомольская 28,30, г. Ставрополь",
+                "Ленина 85, г.Ставрополь",
+                "Гризодубовой 32, г. Ставрополь",
+                "Чехова 174, г. Ставрополь",
+                "Степной 21/1, г. Михайловск",
+                "Чапаева 4к1, г. Ставрополь",
+                "Кулакова 7В, г. Ставрополь",
+                "Гоголя 44/1, г. Михайловск",
+                "Головищенская 1, г. Михайловск",
+                "Новоросиийская, 137А, Армавир",
+                "Маркова, 345, Армавир",
+                "Кропоткина, 215, Армавир",
+                "Шмидта, 13, Армавир",
+                "Володарского, 49, Армавир",
+                "Лавриненко, 3, Армавир",
+                "Бруснева, 2В, Ставрополь",
+                "Комарова, 1, Невинномысск",
+                "Матросова, стр.92, Невинномысск",
+                "Линейная, 19Б, Невинномысск",
+                "Ставропольский край, Кочубеевский район, село Казьминское, улица Советская, 46",
+                "Ставропольский край, Кочубеевский район, село Ивановское, улица Юбилейная, 22",
+                "Ленина, 141, село Кочубеевское",
+                "Чистякова, 7, станица Барсуковская",
+                "Буденного, 45, село Успенское",
+                "Калинина, 70, село Успенское",
+                "Красная, 25, село Успенское",
+                "Первомайская, 11, село Ковалевское",
+                "Тухачевского 14/2, Ставрополь",
+                "50 лет ВЛКСМ 63Б, Ставрополь",
+                "ул. Юбилейное-1/1, 1, садовое товарищество Юбилейное-1, Ставрополь",
+                "Ставропольский край, х. Демино, ул. Ленина, д.1",
+                "Выставочная ул., 18 Михайловск",
+                "Ставропольский край, г. Михайловск, улица Ленина, 108",
+                "Ленина 200, г. Михайловск",
+                "Вокзальная 135-2, г. Михайловск",
+                "Лермонтова 121, г. Ставрополь",
+                "Дзержинского, 114, г. Ставрополь",
+                "Гагарина, 28а, Невинномысск, Ставропольский край, 357108",
+                "Союзная улица, 70а, ст-ца Отрадная, Отрадненский район, Краснодарский край, 352290",
+                "Красная улица, 136, ст-ца Отрадная, Отрадненский район, Краснодарский край, 352290",
+                "Первомайская 64 е/1, ст-ца Отрадная, Отрадненский район, Краснодарский край, 352290",
+                "Красная, 72А, ст-ца Передовая, Краснодарский край, 353204",
+                "Лавриненко, 2а, Армавир, Краснодарский край, 352902",
+                "Розы Люксембург, 148, Армавир, Краснодарский край, 352900",
+                "Северный жилой микрорайон 8 мкр, д.1/3, Армавир, Краснодарский край, 352900",
+                "Шоссейная, 77, Армавир, Краснодарский край, 352900",
+                "Новороссийская, 147А, Армавир, Краснодарский край, 352900",
+                "База тест",
+                "Халтурина, 35, пос. Прикубанский, Краснодарский край, 352203",
+                "Большевистская, 74, Новокубанск, Краснодарский край, 352240",
+                "Красная улица, 123, ст-ца Новоалексеевская, Курганинский район, Краснодарский край, 352412",
+                "Красная, 5, Чамлыкская, Краснодарский край, Россия, 352547",
+                "Советская, 140, Лабинск, Краснодарский край, 352500",
+                "Революционная, 417, Лабинск, Краснодарский край, 352507",
+                "Халтурина, 18, Лабинск, Краснодарский край, 352508",
+                "Ротная, 63, Лабинск, Краснодарский край, 352507",
+                "Мира, 174, Лабинск, Краснодарский край, 352507",
+                "Демьяна Бедного, 37, Лабинск, Краснодарский край, 352506",
+                "Матросова, 227, Курганинск, Краснодарский край, 352430",
+                "Советская ул., 59, Михайловская, Краснодарский край, 352401",
+                "Ленина, 52, Родниковская, Краснодарский край, 352422",
+                "Международная, 1, Вольное, Республика Адыгея, 385436",
+                "Кирова, 23, Владимирская, Краснодарский край, 352540",
+                "Кирова, 45, Мостовской, Краснодарский край, 352570",
+                "Кооперативная ул., 15, Мостовской, Краснодарский край, 352572",
+                "Горького, 137, Мостовской, Краснодарский край, 352570",
+                "Красная, 216, Мостовской, Краснодарский край, 352570",
+                "Советская улица, 124. с. Летняя Ставка, Ставропольский край, 356540",
+                "Гагарина, 158, Ипатово, Ставропольский край, 356630",
+                "ул. Васильева К.А., 2, г. Майкоп, Республика Адыгея, 385008",
+                "ул. Садовая, 55, Гавердовский, Республика Адыгея, 385077",
+                "ул. Верещагина, 78, Ханская, Республика Адыгея, 385060",
+                "ул. Железнодорожная 296, г. Майкоп, Республика Адыгея, 385017",
+                "ул. Ленина, 1, г. Майкоп, Республика Адыгея, 385000",
+                "ул. Шовгенова, 78 / ул. Пушкина, 192, г. Майкоп, 385016",
+                "ул. Дружбы, 1, г. Майкоп, Республика Адыгея, 385017",
+                "ул. Больничная, 154, Белореченск, Краснодарский край, 352633",
+                "Полевая ул., 121, г. Белореченск, Краснодарский край, 352634",
+                "Советская ул., 40, Псебай, Краснодарский край, 352585",
+                "Первомайская 32, ст-ца Ярославская, Краснодарский край, 352580",
+                "ул. Ленина, 157а, Дондуковская, Республика Адыгея, 385635",
+                "ул. Красная, 329, Гиагинская, Республика Адыгея, 385600",
+                "ул. Толстого, 138, Белореченск, Краснодарский край, 352630",
+                "Победы, 247, Белореченск, Краснодарский край, 352634",
+                "Полевая ул., 16, Белореченск, Краснодарский край, 352630",
+                "40 лет ВЛКСМ, 251 корпус 3, Белореченск, Краснодарский край",
+                "Ленина, 11, Белореченск, Краснодарский край, 352630",
+                "ул.Момотова, 5, Темижбекский, Ставропольский край, 356018",
+                "ул. Ленина, 218, 218a 220, Кропоткин, Краснодарский край, 352382",
+                "ул. Красная, 226а, Кропоткин, Краснодарский край, 352380",
+                "ул. Микрорайон-1, 58, Кропоткин, Краснодарский край, 352396",
+                "ул. Микрорайон-1, 58, Кропоткин, Краснодарский край, 352396",
+                "ул. Пионерская, 3, Нововладимировская, Краснодарский край, 352375",
+                "Октябрьская ул., 150В, Тбилисская, Краснодарский край, 352360",
+                "Октябрьская ул., 183Б, Тбилисская, Краснодарский край, 352360",
+                "Ленина, 67, Великовечное, Краснодарский край, 352625",
+                "ул. Мира 37, Вознесенская, Краснодарский край, 352520",
+                "Театральная, 21, Ладожская, Краснодарский край, 352320",
+                "Октябрьская ул., 99, Усть-Лабинск, Краснодарский край, 352500",
+                "Ставского, 20, Васюринская, Краснодарский край, 353225",
+                "Л. Полонской 8, Усть-Лабинск, Краснодарский край, 352335",
+                "1-я Заречная ул., 52, Краснодар, Краснодарский край, 350066",
+                "Командорская ул., 1 А, Краснодар, Краснодарский край, 350073",
+                "ул. 1-го Мая, 493, Краснодар, Краснодарский край, 350073",
+                "Kомарова B.M., 21/2 Краснодар, 350087",
+                "3-й Командорский проезд, 57, Краснодар 350087",
+                "1-го Мая 580/3, Краснодар, 350073",
+                "Зиповская, 40, Краснодар, Краснодарский край, 350016",
+                "Московская, 137, Краснодар, Краснодарский край, 350072",
+                "Снежная, 1 корпус 3, Краснодар, Краснодарский край, 350053",
+                "Красная, 193 А, Ладожская, Краснодарский край, 352320",
+                "Усть-Лабинский р-н, пос. Двубратский, ул. Мирная, дом 5",
+                "Ленина, 121, Первореченское, Краснодарский край, 353224",
+                "Коммунальная ул., 119, Динская, Краснодарский край, 353204",
+                "Крайняя, 25Б, Новотитаровская, Краснодарский край, 353211",
+                "Крайняя, 34, Новотитаровская, Краснодарский край, 353211",
+                "Выгонная, 1, Новотитаровская, Краснодарский край, 353211",
+                "Атаманская, 17, Краснодарский край, 353217",
+                "Заполярная ул., 39, Краснодар, Краснодарский край, 350012",
+                "Симиренко, 47, Краснодар, Краснодарский край, 350078",
+                "Бувальцева, 26а, Кореновск, Краснодарский край, 353182",
+                "Кооперативная ул., 18, Дядьковская, Краснодарский край, 353165",
+                "Красная ул., 9, Новокорсунская, Краснодарский край, 352742",
+                "2-й Матросова пер., 24, Тимашевск, Краснодарский край, 352747",
+                "Науменко, 1, Тимашевск, Краснодарский край, 352701",
+                "Котляра, 76, Тимашевск, Краснодарский край, 352701",
+                "Ковалева, 69, Тимашевск, Краснодарский край, 352708",
+                "Ленина, 43, Тимашевск, Краснодарский край, 352708",
+                "Братьев Степановых, 26, Тимашевск, Краснодарский край, 352702",
+                "Пролетарская ул., 130, Тимашевск, Краснодарский край, 352700",
+                "Степанова, 230, Тимашевск, Краснодарский край, 352700",
+                "Красная, 216, Тимашевск, Краснодарский край, 352703",
+                "Мира, 171, Медведовская, Краснодарский край, 352721",
+                "Ленина, 41, Медведовская, Краснодарский край, 352720",
+                "Московская 76, Медведовская, Краснодарский край, 352720",
+                "Советская, 155, Кирпильская, Краснодарский край, 352307",
+                "Коломийцева, 58, Новолабинская, Краснодарский край, 352302",
+                "Советская, 31, Некрасовская, Краснодарский край, 352344",
+                "Октябрьская ул., 81, Усть-Лабинск, Краснодарский край, 352500",
+                "Красная, 282, Усть-Лабинск, Краснодарский край, 352330",
+                "Краснодарский край, ст. Васюринская, ул. Железнодорожная, д. 80",
+                "Суворова, 7, Суворовское, Краснодарский край, 352347",
+                "Эльбрусская, 19, Краснодар, Краснодарский край, Россия, 350062",
+                "Братская, 57, Тимашевск, Краснодарский край, 352708",
+                "Юбилейная, д. 24 с. Еленовское, Адыгея, Красногвардейский р-н",
+                "имени Гагарина, 170, Краснодар, Краснодарский край, Россия, 350049"
+            ];
+            
+            // --- DOM Элементы ---
+            var statusDiv = document.getElementById('status');
+            var failedList = document.getElementById('failed-list');
+            var routePointsCountSpan = document.getElementById('route-points-count');
+            var routeMessageDiv = document.getElementById('route-message');
+            var openInMapsBtn = document.getElementById('openInMapsBtn');
+            var openInNavigatorBtn = document.getElementById('openInNavigatorBtn');
+            var placemarkSelectCheckbox = document.getElementById('placemarkSelectMode');
+            var clusterSelectCheckbox = document.getElementById('clusterSelectMode');
+
+            // --- Состояние ---
+            var placemarkCount = 0;
+            var processedCount = 0;
+            var routePoints = [];
+            var multiRoute = null;
+
+            var PRESET_NORMAL = 'islands#violetIcon';
+            var PRESET_SELECTED = 'islands#greenIcon';
+
+            var clusterer = new ymaps.Clusterer({
+                preset: 'islands#invertedVioletClusterIcons',
+                groupByCoordinates: false,
+                clusterDisableClickZoom: true,
+                clusterHideIconOnBalloonOpen: false,
+                geoObjectHideIconOnBalloonOpen: false
+            });
+            
+            myMap.geoObjects.add(clusterer);
+
+            // --- ОБРАБОТЧИКИ СОБЫТИЙ ---
+
+            document.getElementById('buildRouteBtn').addEventListener('click', buildRoute);
+            document.getElementById('clearRouteBtn').addEventListener('click', clearRoute);
+            clusterer.events.add('click', onClusterClick);
+
+
+            // --- ФУНКЦИИ УПРАВЛЕНИЯ МАРШРУТОМ ---
+
+            function togglePlacemarkInRoute(placemark) {
+                var indexInRoute = -1;
+                for (var i = 0; i < routePoints.length; i++) {
+                    if (routePoints[i].placemark === placemark) {
+                        indexInRoute = i;
+                        break;
+                    }
+                }
+
+                if (indexInRoute !== -1) {
+                    routePoints.splice(indexInRoute, 1);
+                    placemark.options.set('preset', PRESET_NORMAL);
+                } else {
+                    routePoints.push({
+                        placemark: placemark,
+                        coords: placemark.geometry.getCoordinates()
+                    });
+                    placemark.options.set('preset', PRESET_SELECTED);
+                }
+                updateRoutePointsCount();
+            }
+            
+            function onPlacemarkClick(e) {
+                var placemark = e.get('target');
+                if (placemarkSelectCheckbox.checked) {
+                    togglePlacemarkInRoute(placemark);
+                } else {
+                    placemark.balloon.open();
+                }
+            }
+
+            function onClusterClick(e) {
+                if (clusterSelectCheckbox.checked) {
+                    var placemarksInCluster = e.get('target').getGeoObjects();
+                    var allSelected = placemarksInCluster.every(function(p) {
+                        return routePoints.some(function(rp) { return rp.placemark === p; });
+                    });
+
+                    placemarksInCluster.forEach(function(p) {
+                        var isSelected = routePoints.some(function(rp) { return rp.placemark === p; });
+                        if (allSelected) {
+                            if (isSelected) togglePlacemarkInRoute(p);
+                        } else {
+                            if (!isSelected) togglePlacemarkInRoute(p);
+                        }
+                    });
+                } else {
+                     myMap.setBounds(e.get('target').getBounds(), {
+                        checkZoomRange: true
+                    });
+                }
+            }
+
+            function buildRoute() {
+                routeMessageDiv.textContent = '';
+                openInMapsBtn.style.display = 'none';
+                openInNavigatorBtn.style.display = 'none';
+
+                if (routePoints.length < 2) {
+                    alert('Для построения маршрута нужно выбрать минимум 2 точки.');
+                    return;
+                }
+
+                if (multiRoute) {
+                    myMap.geoObjects.remove(multiRoute);
+                }
+
+                var points = routePoints.map(function(p) { return p.coords; });
+                var params = { routingMode: 'auto' };
+
+                if (points.length > 10) {
+                    routeMessageDiv.textContent = 'Оптимизация невозможна для >10 точек. Маршрут построен в порядке выбора.';
+                } else {
+                    routeMessageDiv.textContent = 'Маршрут оптимизирован.';
+                }
+
+                multiRoute = new ymaps.multiRouter.MultiRoute({
+                    referencePoints: points,
+                    params: params
+                }, {
+                    boundsAutoApply: true,
+                    viaPointIconVisible: false,
+                    pinIconVisible: false
+                });
+
+                myMap.geoObjects.add(multiRoute);
+                generateExternalLinks(points);
+            }
+            
+            function generateExternalLinks(points) {
+                // Link for Yandex Maps (website)
+                var mapsUrl = 'https://yandex.ru/maps/?rtt=auto&rtext=';
+                var pointsString = points.map(function(p) {
+                    return p[0] + ',' + p[1];
+                }).join('~');
+                mapsUrl += pointsString;
+                openInMapsBtn.href = mapsUrl;
+                openInMapsBtn.style.display = 'block';
+
+                // Link for Yandex Navigator (app)
+                var naviUrl = 'yandexnavi://build_route_on_map?';
+                naviUrl += 'lat_from=' + points[0][0] + '&lon_from=' + points[0][1];
+                var lastPoint = points[points.length - 1];
+                naviUrl += '&lat_to=' + lastPoint[0] + '&lon_to=' + lastPoint[1];
+                for (var i = 1; i < points.length - 1; i++) {
+                    naviUrl += '&lat_via_' + i + '=' + points[i][0] + '&lon_via_' + i + '=' + points[i][1];
+                }
+                openInNavigatorBtn.href = naviUrl;
+                openInNavigatorBtn.style.display = 'block';
+            }
+
+            function clearRoute() {
+                if (multiRoute) {
+                    myMap.geoObjects.remove(multiRoute);
+                    multiRoute = null;
+                }
+                routePoints.forEach(function(p) {
+                    p.placemark.options.set('preset', PRESET_NORMAL);
+                });
+                routePoints = [];
+                updateRoutePointsCount();
+                routeMessageDiv.textContent = '';
+                openInMapsBtn.style.display = 'none';
+                openInNavigatorBtn.style.display = 'none';
+            }
+            
+            function updateRoutePointsCount() {
+                routePointsCountSpan.textContent = routePoints.length;
+            }
+
+
+            // --- ИНИЦИАЛИЗАЦИЯ И ГЕОКОДИРОВАНИЕ ---
+
+            function geocodeAndAdd(address, index) {
+                setTimeout(function() {
+                    ymaps.geocode(address).then(function (res) {
+                        processedCount++;
+                        var firstGeoObject = res.geoObjects.get(0);
+                        
+                        if (firstGeoObject) {
+                            placemarkCount++;
+                            var coords = firstGeoObject.geometry.getCoordinates();
+                            var placemark = new ymaps.Placemark(coords, {
+                                balloonContentHeader: address,
+                            }, {
+                                preset: PRESET_NORMAL
+                            });
+                            
+                            placemark.events.add('click', onPlacemarkClick);
+                            clusterer.add(placemark);
+
+                        } else {
+                            var listItem = document.createElement('li');
+                            listItem.textContent = address;
+                            failedList.appendChild(listItem);
+                        }
+
+                        statusDiv.textContent = 'Обработано ' + processedCount + ' из ' + addresses.length + '. Найдено ' + placemarkCount + '.';
+
+                        if (processedCount === addresses.length) {
+                            if (clusterer.getBounds()) {
+                                myMap.setBounds(clusterer.getBounds(), {
+                                    checkZoomRange: true
+                                });
+                            }
+                             statusDiv.textContent += ' Готово!';
+                        }
+                    }, function(err) {
+                        processedCount++;
+                        var listItem = document.createElement('li');
+                        listItem.textContent = address + ' (ошибка: ' + err.message + ')';
+                        failedList.appendChild(listItem);
+                        statusDiv.textContent = 'Обработано ' + processedCount + ' из ' + addresses.length + '. Найдено ' + placemarkCount + '.';
+                    });
+                }, 100 * index); // Задержка для обхода ограничений API
+            }
+            
+            addresses.forEach(geocodeAndAdd);
+        }
+    </script>
+</body>
+</html>
